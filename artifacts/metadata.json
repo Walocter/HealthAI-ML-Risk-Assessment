@@ -1,0 +1,689 @@
+{
+  "generated_at": "2026-12-10T17:36:12Z",
+  "samples_per_disease": 3500,
+  "split_ratio": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "models": {
+    "Cardiovascular": {
+      "model_name": "CardioGuard XGBoost v1.0",
+      "algorithm_name": "XGBClassifier + CalibratedClassifierCV (Sigmoid)",
+      "version": "1.0.0",
+      "artifact_path": "artifacts/cardiovascular_model.joblib",
+      "positive_prevalence": {
+        "train": 0.2494,
+        "val": 0.2495,
+        "test": 0.2495
+      },
+      "features": [
+        "AGE",
+        "GENDER_MALE",
+        "BMI",
+        "SYS_BP",
+        "DIA_BP",
+        "PULSE",
+        "CHOLESTEROL",
+        "TRIGLYCERIDE",
+        "GLUCOSE",
+        "HBA1C",
+        "EGFR",
+        "SMOKING_CODE",
+        "ALCOHOL_CODE",
+        "ACTIVITY_CODE",
+        "SLEEP_HOURS",
+        "FAMILY_HISTORY_CARDIO"
+      ],
+      "feature_stats": {
+        "AGE": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 29.69,
+            "Q25": 38.5,
+            "Q50": 48.9,
+            "Q75": 59.0,
+            "Q90": 68.1
+          }
+        },
+        "GENDER_MALE": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 0.0,
+            "Q75": 1.0,
+            "Q90": 1.0
+          }
+        },
+        "BMI": {
+          "indicator_code": "BMI",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 20.459,
+            "Q25": 22.12,
+            "Q50": 23.955,
+            "Q75": 25.87,
+            "Q90": 27.66
+          }
+        },
+        "SYS_BP": {
+          "indicator_code": "SYS_BP",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 105.29,
+            "Q25": 113.2,
+            "Q50": 122.3,
+            "Q75": 131.1,
+            "Q90": 138.3
+          }
+        },
+        "DIA_BP": {
+          "indicator_code": "DIA_BP",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 64.6,
+            "Q25": 70.1,
+            "Q50": 75.9,
+            "Q75": 81.8,
+            "Q90": 87.1
+          }
+        },
+        "PULSE": {
+          "indicator_code": "PULSE",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 59.0,
+            "Q25": 65.0,
+            "Q50": 70.0,
+            "Q75": 76.0,
+            "Q90": 82.0
+          }
+        },
+        "CHOLESTEROL": {
+          "indicator_code": "CHOLESTEROL",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 3.79,
+            "Q25": 4.32,
+            "Q50": 4.925,
+            "Q75": 5.53,
+            "Q90": 6.06
+          }
+        },
+        "TRIGLYCERIDE": {
+          "indicator_code": "TRIGLYCERIDE",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.99,
+            "Q25": 1.34,
+            "Q50": 1.8,
+            "Q75": 2.28,
+            "Q90": 2.841
+          }
+        },
+        "GLUCOSE": {
+          "indicator_code": "GLUCOSE",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 4.449,
+            "Q25": 5.0925,
+            "Q50": 5.865,
+            "Q75": 6.6375,
+            "Q90": 7.28
+          }
+        },
+        "HBA1C": {
+          "indicator_code": "HBA1C",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 5.32,
+            "Q25": 5.69,
+            "Q50": 6.09,
+            "Q75": 6.5375,
+            "Q90": 6.93
+          }
+        },
+        "EGFR": {
+          "indicator_code": "EGFR",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 56.4,
+            "Q25": 67.6,
+            "Q50": 82.3,
+            "Q75": 97.6,
+            "Q90": 110.3
+          }
+        },
+        "SMOKING_CODE": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 0.0,
+            "Q75": 0.0,
+            "Q90": 2.0
+          }
+        },
+        "ALCOHOL_CODE": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 0.0,
+            "Q75": 1.0,
+            "Q90": 2.0
+          }
+        },
+        "ACTIVITY_CODE": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 1.0,
+            "Q75": 1.0,
+            "Q90": 2.0
+          }
+        },
+        "SLEEP_HOURS": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 5.4,
+            "Q25": 6.0,
+            "Q50": 6.7,
+            "Q75": 7.4,
+            "Q90": 8.1
+          }
+        },
+        "FAMILY_HISTORY_CARDIO": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 0.0,
+            "Q75": 1.0,
+            "Q90": 1.0
+          }
+        }
+      },
+      "thresholds": {
+        "eval_threshold": 0.25,
+        "t_low": 0.25,
+        "t_high": 0.71
+      },
+      "metrics": {
+        "accuracy": 0.8724,
+        "precision": 0.6928,
+        "recall": 0.8779,
+        "f1": 0.7744,
+        "f2": 0.8333,
+        "pr_auc": 0.8549,
+        "brier_score": 0.0836
+      },
+      "fairness_audit": {
+        "by_gender": {
+          "Male": {
+            "count": 279,
+            "positive_rate": 0.2366,
+            "recall": 0.9848,
+            "precision": 0.8125,
+            "f1": 0.8904
+          },
+          "Female": {
+            "count": 246,
+            "positive_rate": 0.2642,
+            "recall": 0.7692,
+            "precision": 0.5814,
+            "f1": 0.6623
+          }
+        },
+        "by_age_group": {
+          "<40": {
+            "count": 166,
+            "positive_rate": 0.0301,
+            "recall": 0.8,
+            "precision": 0.5,
+            "f1": 0.6154
+          },
+          "40-59": {
+            "count": 234,
+            "positive_rate": 0.2479,
+            "recall": 0.8103,
+            "precision": 0.7231,
+            "f1": 0.7642
+          },
+          ">=60": {
+            "count": 125,
+            "positive_rate": 0.544,
+            "recall": 0.9412,
+            "precision": 0.6882,
+            "f1": 0.795
+          }
+        }
+      }
+    },
+    "Diabetes": {
+      "model_name": "DiabeSense LightGBM v1.0",
+      "algorithm_name": "LGBMClassifier + CalibratedClassifierCV (Sigmoid)",
+      "version": "1.0.0",
+      "artifact_path": "artifacts/diabetes_model.joblib",
+      "positive_prevalence": {
+        "train": 0.2886,
+        "val": 0.2895,
+        "test": 0.2876
+      },
+      "features": [
+        "AGE",
+        "GENDER_MALE",
+        "BMI",
+        "GLUCOSE",
+        "HBA1C",
+        "TRIGLYCERIDE",
+        "CHOLESTEROL",
+        "SYS_BP",
+        "ACTIVITY_CODE",
+        "SLEEP_HOURS",
+        "FAMILY_HISTORY_DIABETES"
+      ],
+      "feature_stats": {
+        "AGE": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 30.09,
+            "Q25": 38.6,
+            "Q50": 48.7,
+            "Q75": 58.3,
+            "Q90": 66.9
+          }
+        },
+        "GENDER_MALE": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 1.0,
+            "Q75": 1.0,
+            "Q90": 1.0
+          }
+        },
+        "BMI": {
+          "indicator_code": "BMI",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 20.458,
+            "Q25": 22.13,
+            "Q50": 24.04,
+            "Q75": 26.06,
+            "Q90": 27.7
+          }
+        },
+        "GLUCOSE": {
+          "indicator_code": "GLUCOSE",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 4.46,
+            "Q25": 5.11,
+            "Q50": 5.82,
+            "Q75": 6.59,
+            "Q90": 7.28
+          }
+        },
+        "HBA1C": {
+          "indicator_code": "HBA1C",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 5.33,
+            "Q25": 5.68,
+            "Q50": 6.08,
+            "Q75": 6.5,
+            "Q90": 6.9
+          }
+        },
+        "TRIGLYCERIDE": {
+          "indicator_code": "TRIGLYCERIDE",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.93,
+            "Q25": 1.32,
+            "Q50": 1.79,
+            "Q75": 2.3,
+            "Q90": 2.84
+          }
+        },
+        "CHOLESTEROL": {
+          "indicator_code": "CHOLESTEROL",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 3.81,
+            "Q25": 4.2825,
+            "Q50": 4.88,
+            "Q75": 5.48,
+            "Q90": 6.04
+          }
+        },
+        "SYS_BP": {
+          "indicator_code": "SYS_BP",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 104.99,
+            "Q25": 112.8,
+            "Q50": 122.0,
+            "Q75": 131.2,
+            "Q90": 139.3
+          }
+        },
+        "ACTIVITY_CODE": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 1.0,
+            "Q75": 1.0,
+            "Q90": 2.0
+          }
+        },
+        "SLEEP_HOURS": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 5.4,
+            "Q25": 6.1,
+            "Q50": 6.8,
+            "Q75": 7.5,
+            "Q90": 8.1
+          }
+        },
+        "FAMILY_HISTORY_DIABETES": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 0.0,
+            "Q75": 1.0,
+            "Q90": 1.0
+          }
+        }
+      },
+      "thresholds": {
+        "eval_threshold": 0.305,
+        "t_low": 0.305,
+        "t_high": 0.52
+      },
+      "metrics": {
+        "accuracy": 0.8476,
+        "precision": 0.6839,
+        "recall": 0.8742,
+        "f1": 0.7674,
+        "f2": 0.8281,
+        "pr_auc": 0.8534,
+        "brier_score": 0.0965
+      },
+      "fairness_audit": {
+        "by_gender": {
+          "Male": {
+            "count": 257,
+            "positive_rate": 0.2529,
+            "recall": 0.9846,
+            "precision": 0.7901,
+            "f1": 0.8767
+          },
+          "Female": {
+            "count": 268,
+            "positive_rate": 0.3209,
+            "recall": 0.7907,
+            "precision": 0.6071,
+            "f1": 0.6869
+          }
+        },
+        "by_age_group": {
+          "<40": {
+            "count": 161,
+            "positive_rate": 0.1242,
+            "recall": 0.55,
+            "precision": 0.7857,
+            "f1": 0.6471
+          },
+          "40-59": {
+            "count": 252,
+            "positive_rate": 0.2698,
+            "recall": 0.8824,
+            "precision": 0.6,
+            "f1": 0.7143
+          },
+          ">=60": {
+            "count": 112,
+            "positive_rate": 0.5625,
+            "recall": 0.9683,
+            "precision": 0.7722,
+            "f1": 0.8592
+          }
+        }
+      }
+    },
+    "CKD": {
+      "model_name": "RenalShield RandomForest v1.0",
+      "algorithm_name": "RandomForestClassifier + CalibratedClassifierCV (Sigmoid)",
+      "version": "1.0.0",
+      "artifact_path": "artifacts/ckd_model.joblib",
+      "positive_prevalence": {
+        "train": 0.2473,
+        "val": 0.2476,
+        "test": 0.2457
+      },
+      "features": [
+        "AGE",
+        "GENDER_MALE",
+        "BMI",
+        "SYS_BP",
+        "DIA_BP",
+        "GLUCOSE",
+        "HBA1C",
+        "CREATININ",
+        "ALBUMIN_ACR",
+        "BUN",
+        "EGFR",
+        "SMOKING_CODE"
+      ],
+      "feature_stats": {
+        "AGE": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 30.2,
+            "Q25": 38.75,
+            "Q50": 49.05,
+            "Q75": 58.1,
+            "Q90": 66.4
+          }
+        },
+        "GENDER_MALE": {
+          "indicator_code": null,
+          "modifiable": false,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 1.0,
+            "Q75": 1.0,
+            "Q90": 1.0
+          }
+        },
+        "BMI": {
+          "indicator_code": "BMI",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 20.359,
+            "Q25": 22.04,
+            "Q50": 24.04,
+            "Q75": 25.92,
+            "Q90": 27.672
+          }
+        },
+        "SYS_BP": {
+          "indicator_code": "SYS_BP",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 104.8,
+            "Q25": 112.7,
+            "Q50": 120.8,
+            "Q75": 129.9,
+            "Q90": 137.9
+          }
+        },
+        "DIA_BP": {
+          "indicator_code": "DIA_BP",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 64.08,
+            "Q25": 69.4,
+            "Q50": 75.5,
+            "Q75": 81.675,
+            "Q90": 86.91
+          }
+        },
+        "GLUCOSE": {
+          "indicator_code": "GLUCOSE",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 4.49,
+            "Q25": 5.13,
+            "Q50": 5.84,
+            "Q75": 6.62,
+            "Q90": 7.33
+          }
+        },
+        "HBA1C": {
+          "indicator_code": "HBA1C",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 5.32,
+            "Q25": 5.68,
+            "Q50": 6.09,
+            "Q75": 6.5,
+            "Q90": 6.91
+          }
+        },
+        "CREATININ": {
+          "indicator_code": "CREATININ",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 67.1,
+            "Q25": 76.2,
+            "Q50": 87.5,
+            "Q75": 101.0,
+            "Q90": 112.7
+          }
+        },
+        "ALBUMIN_ACR": {
+          "indicator_code": "ALBUMIN_ACR",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 14.4,
+            "Q25": 19.1,
+            "Q50": 27.0,
+            "Q75": 38.3,
+            "Q90": 51.71
+          }
+        },
+        "BUN": {
+          "indicator_code": "BUN",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 3.04,
+            "Q25": 3.67,
+            "Q50": 4.43,
+            "Q75": 5.1675,
+            "Q90": 5.89
+          }
+        },
+        "EGFR": {
+          "indicator_code": "EGFR",
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 57.09,
+            "Q25": 68.0,
+            "Q50": 82.5,
+            "Q75": 97.6,
+            "Q90": 110.6
+          }
+        },
+        "SMOKING_CODE": {
+          "indicator_code": null,
+          "modifiable": true,
+          "quantiles": {
+            "Q10": 0.0,
+            "Q25": 0.0,
+            "Q50": 0.0,
+            "Q75": 0.0,
+            "Q90": 2.0
+          }
+        }
+      },
+      "thresholds": {
+        "eval_threshold": 0.275,
+        "t_low": 0.275,
+        "t_high": 0.545
+      },
+      "metrics": {
+        "accuracy": 0.899,
+        "precision": 0.7375,
+        "recall": 0.9147,
+        "f1": 0.8166,
+        "f2": 0.8728,
+        "pr_auc": 0.8839,
+        "brier_score": 0.0711
+      },
+      "fairness_audit": {
+        "by_gender": {
+          "Male": {
+            "count": 252,
+            "positive_rate": 0.2302,
+            "recall": 1.0,
+            "precision": 0.8406,
+            "f1": 0.9134
+          },
+          "Female": {
+            "count": 273,
+            "positive_rate": 0.2601,
+            "recall": 0.8451,
+            "precision": 0.6593,
+            "f1": 0.7407
+          }
+        },
+        "by_age_group": {
+          "<40": {
+            "count": 155,
+            "positive_rate": 0.0516,
+            "recall": 0.5,
+            "precision": 0.5714,
+            "f1": 0.5333
+          },
+          "40-59": {
+            "count": 269,
+            "positive_rate": 0.2491,
+            "recall": 0.8955,
+            "precision": 0.7595,
+            "f1": 0.8219
+          },
+          ">=60": {
+            "count": 101,
+            "positive_rate": 0.5347,
+            "recall": 1.0,
+            "precision": 0.7297,
+            "f1": 0.8438
+          }
+        }
+      }
+    }
+  }
+}

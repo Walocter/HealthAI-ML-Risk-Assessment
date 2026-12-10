@@ -1,0 +1,12 @@
+services:
+  healthai:
+    build: .
+    container_name: healthai-app
+    ports:
+      - "8000:8000"
+    environment:
+      - HEALTHAI_SECRET_KEY=healthai-production-secret-change-me
+    volumes:
+      - ./healthai.db:/app/healthai.db
+      - ./artifacts:/app/artifacts
+    restart: unless-stopped
