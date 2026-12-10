@@ -16,6 +16,7 @@ import hmac
 import json
 import logging
 import os
+import secrets
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple
@@ -68,8 +69,24 @@ logger = logging.getLogger("healthai")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
+SECRET_KEY_FILE = BASE_DIR / ".secret_key"
 
-SECRET_KEY = os.environ.get("HEALTHAI_SECRET_KEY", "healthai-hmac-sha256-secret-key-2026")
+
+def _load_or_create_secret_key(secret_file: Path = SECRET_KEY_FILE) -> str:
+    """Load HMAC signing key from HEALTHAI_SECRET_KEY env var or local .secret_key file (256-bit random)."""
+    env_key = (os.environ.get("HEALTHAI_SECRET_KEY") or "").strip()
+    if env_key:
+        return env_key
+    if secret_file.exists():
+        stored = secret_file.read_text(encoding="utf-8").strip()
+        if stored:
+            return stored
+    generated = secrets.token_hex(32)
+    secret_file.write_text(generated, encoding="utf-8")
+    return generated
+
+
+SECRET_KEY = _load_or_create_secret_key()
 TOKEN_TTL_SECONDS = 12 * 3600
 ACTIVE_USER_STATUSES = {"Hoạt động", "Active"}
 
@@ -241,7 +258,7 @@ class ProfileUpdateRequest(BaseModel):
 class AssessmentCreateRequest(BaseModel):
     profile_id: Optional[int] = None
     metrics: Dict[str, Optional[float]]
-    creatinine_unit: Literal["µmol/L", "umol/L", "mg/dL"] = "µmol/L"
+    creatinine_unit: str = "µmol/L"
     notes: Optional[str] = None
 
 
@@ -748,9 +765,9 @@ def create_assessment(
             creatinine_unit=payload.creatinine_unit,
             threshold_overrides=threshold_overrides,
         )
-    except ClinicalValidationError as exc:
+    except (ClinicalValidationError, ValueError) as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     except ModelArtifactMissingError as exc:
@@ -997,9 +1014,9 @@ def run_what_if(
             t_low_override=t_low_ov,
             t_high_override=t_high_ov,
         )
-    except ClinicalValidationError as exc:
+    except (ClinicalValidationError, ValueError) as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     except ModelArtifactMissingError as exc:

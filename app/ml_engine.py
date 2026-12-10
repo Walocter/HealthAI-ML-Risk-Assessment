@@ -33,8 +33,8 @@ DISCLAIMER_SCREENING = (
     "tuyệt đối không dùng một lần đo để chẩn đoán bệnh lý hay thay thế bác sĩ chuyên khoa."
 )
 UNCERTAINTY_NOTE = (
-    "Đây là bất định do thiếu dữ liệu đầu vào (mô phỏng Monte Carlo N=100 trên phân vị Q10–Q90), "
-    "không phải khoảng tin cậy (confidence interval) của tham số mô hình."
+    "Đây là bất định do thiếu dữ liệu đầu vào (lấy mẫu láng giềng gần nhất có tương quan sinh học "
+    "N=100 từ tập tham chiếu Validation), không phải khoảng tin cậy (confidence interval) của tham số mô hình."
 )
 SHAP_UNIT_NOTE = "Mức đóng góp tương đối (%) vào điểm rủi ro mô hình (không khẳng định nhân quả y khoa)."
 WHAT_IF_DISCLAIMER = (
@@ -165,6 +165,19 @@ def classify_bmi_wpro(bmi: float) -> Dict[str, Any]:
     }
 
 
+VALID_CREATININE_UNITS = {"mg/dl", "µmol/l", "umol/l"}
+
+
+def validate_creatinine_unit(unit: str) -> str:
+    """Strictly validate Creatinine unit against {'mg/dl', 'µmol/l', 'umol/l'} (case-insensitive)."""
+    unit_norm = (unit or "").strip().lower()
+    if unit_norm not in VALID_CREATININE_UNITS:
+        raise ClinicalValidationError(
+            f"Đơn vị Creatinine không hợp lệ: '{unit}'. Chỉ chấp nhận: mg/dL, µmol/L, umol/L."
+        )
+    return unit_norm
+
+
 def calculate_egfr_ckd_epi_2021(
     creatinine: float,
     age: float,
@@ -173,18 +186,16 @@ def calculate_egfr_ckd_epi_2021(
 ) -> float:
     """
     Calculate eGFR using the race-free CKD-EPI 2021 equation.
-    Supports Creatinine in 'µmol/L' (converted via val / 88.4) or 'mg/dL'.
+    Strictly accepts only 'µmol/L', 'umol/L', or 'mg/dL' (case-insensitive);
+    raises ValueError (ClinicalValidationError) for any unsupported unit.
     """
     if creatinine <= 0:
         raise ClinicalValidationError("Giá trị Creatinine phải lớn hơn 0.")
-    unit_norm = (unit or "µmol/L").strip().lower()
-    if unit_norm in ("µmol/l", "umol/l", "µmol", "umol"):
+    unit_norm = validate_creatinine_unit(unit)
+    if unit_norm in ("µmol/l", "umol/l"):
         scr = float(creatinine) / 88.4
-    elif unit_norm in ("mg/dl", "mg/dL".lower()):
-        scr = float(creatinine)
     else:
-        # Fallback heuristic if unknown unit string
-        scr = float(creatinine) / 88.4 if creatinine > 15.0 else float(creatinine)
+        scr = float(creatinine)
 
     is_female = (gender or "").strip().lower() in ("female", "nữ", "nu", "f")
     if is_female:
@@ -369,16 +380,16 @@ class HealthAIMLEngine:
         self,
         disease: str,
         x_row_df: pd.DataFrame,
-    ) -> List[Dict[str, Any]]:
+    ) -> Tuple[List[Dict[str, Any]], Dict[str, float]]:
         """
-        Compute SHAP values from base tree inside CalibratedClassifierCV and normalize
-        into signed relative contributions consistent 100% with calibrated probability direction.
+        Compute exact TreeSHAP values directly from the base tree estimator inside
+        CalibratedClassifierCV (calibrated_classifiers_[0].estimator) in native margin/log-odds space.
+        Preserves exact Shapley signs (+/-) and additivity: base_value + sum(shap_values) = raw_margin.
         """
         bundle = self.get_bundle(disease)
         features = bundle["features"]
         feature_stats = bundle["feature_stats"]
-        cal_model = bundle["calibrated_model"]
-        explainer, calibrator = self.get_explainer(disease)
+        explainer, _ = self.get_explainer(disease)
 
         sv = explainer.shap_values(x_row_df)
         if isinstance(sv, list):
@@ -392,38 +403,27 @@ class HealthAIMLEngine:
             else:
                 raw_shap = arr.reshape(-1)
 
-        # Verify monotonicity direction of the sigmoid calibrator (a < 0 => positive raw score increases prob)
-        cal_slope = getattr(calibrator, "a_", None)
-        if cal_slope is not None and float(cal_slope) > 0:
-            raw_shap = -raw_shap
+        ev = explainer.expected_value
+        if isinstance(ev, (list, np.ndarray)):
+            ev_arr = np.asarray(ev, dtype=float).reshape(-1)
+            base_value = float(ev_arr[1] if len(ev_arr) >= 2 else ev_arr[0])
+        else:
+            base_value = float(ev)
 
-        # Verify sign alignment empirically on calibrated_model for non-zero contributors
-        # against Q50 baseline when needed, ensuring sign matches calibrated prob perturbation
-        aligned_shap = raw_shap.copy()
-        p_curr = float(cal_model.predict_proba(x_row_df)[0, 1])
-        for idx, feat in enumerate(features):
-            val = float(x_row_df.iloc[0][feat])
-            q50 = float(feature_stats[feat]["quantiles"]["Q50"])
-            if abs(val - q50) > 1e-9 and abs(aligned_shap[idx]) > 1e-9:
-                x_base = x_row_df.copy()
-                x_base.iloc[0, idx] = q50
-                p_base = float(cal_model.predict_proba(x_base)[0, 1])
-                prob_diff = p_curr - p_base
-                # If perturbation from Q50 produces a measurable calibrated prob shift opposite to raw SHAP sign,
-                # align sign strictly to calibrated probability direction
-                if abs(prob_diff) > 0.005 and (prob_diff * aligned_shap[idx] < 0):
-                    aligned_shap[idx] = -aligned_shap[idx]
+        sum_shap = float(np.sum(raw_shap))
+        raw_margin = base_value + sum_shap
 
-        total_abs = float(np.sum(np.abs(aligned_shap)))
+        total_abs = float(np.sum(np.abs(raw_shap)))
         if total_abs <= 1e-12:
             total_abs = 1.0
 
         explanations: List[Dict[str, Any]] = []
         for idx, feat in enumerate(features):
-            pct = round(float(aligned_shap[idx] / total_abs * 100.0), 2)
-            if pct > 0.0:
+            shap_val = float(raw_shap[idx])
+            pct = round(float(shap_val / total_abs * 100.0), 2)
+            if shap_val > 0.0:
                 direction = "Increase"
-            elif pct < 0.0:
+            elif shap_val < 0.0:
                 direction = "Decrease"
             else:
                 direction = "Neutral"
@@ -433,14 +433,31 @@ class HealthAIMLEngine:
                     "indicator_code": feature_stats[feat].get("indicator_code"),
                     "feature_name": INDICATOR_VN_NAMES.get(feat, feat),
                     "snapshot_value": round(float(x_row_df.iloc[0][feat]), 3),
+                    "raw_shap_value": round(shap_val, 6),
                     "shap_percentage": pct,
                     "impact_direction": direction,
                     "unit_note": SHAP_UNIT_NOTE,
                 }
             )
 
-        explanations.sort(key=lambda item: abs(item["shap_percentage"]), reverse=True)
-        return explanations
+        explanations.sort(key=lambda item: abs(item["raw_shap_value"]), reverse=True)
+        shap_meta = {
+            "base_value": round(base_value, 6),
+            "sum_shap": round(sum_shap, 6),
+            "raw_margin": round(raw_margin, 6),
+        }
+        return explanations, shap_meta
+
+    def _get_reference_cohort(self, disease: str, bundle: Dict[str, Any]) -> List[Dict[str, float]]:
+        """Load the 200-sample validation reference cohort from metadata.json (with bundle fallback)."""
+        try:
+            meta = self.load_metadata()
+            ref = meta.get("models", {}).get(disease, {}).get("reference_cohort")
+            if ref:
+                return ref
+        except ModelArtifactMissingError:
+            pass
+        return bundle.get("reference_cohort") or []
 
     def predict_disease(
         self,
@@ -451,8 +468,9 @@ class HealthAIMLEngine:
         n_mc: int = 100,
     ) -> Dict[str, Any]:
         """
-        Predict calibrated disease risk with Monte Carlo (N=100) missing-data uncertainty,
-        OAT sensitivity Top-1 missing indicator recommendation, and aligned SHAP values.
+        Predict calibrated disease risk with biologically correlated nearest-neighbor
+        uncertainty quantification (N=100 from validation reference_cohort),
+        OAT sensitivity Top-1 missing indicator recommendation, and exact TreeSHAP values.
         """
         bundle = self.get_bundle(disease)
         features = bundle["features"]
@@ -463,32 +481,66 @@ class HealthAIMLEngine:
         t_high = float(t_high_override if t_high_override is not None else bundle["t_high"])
 
         missing_features = [f for f in features if feature_values.get(f) is None]
+        observed_features = [f for f in features if feature_values.get(f) is not None]
         q50_row = {
             f: float(feature_values[f]) if feature_values.get(f) is not None else float(feature_stats[f]["quantiles"]["Q50"])
             for f in features
         }
-        x_q50_df = pd.DataFrame([q50_row])[features]
+        x_eval_df = pd.DataFrame([q50_row])[features]
 
         top_missing_recommendation = None
         missing_sensitivity: List[Dict[str, Any]] = []
 
         if not missing_features:
-            prob_p50 = float(cal_model.predict_proba(x_q50_df)[0, 1])
+            prob_p50 = float(cal_model.predict_proba(x_eval_df)[0, 1])
             risk_p50 = round(prob_p50 * 100.0, 2)
             risk_p10 = risk_p50
             risk_p90 = risk_p50
             spread = 0.0
             uncertainty_level = "Thấp"
         else:
-            # Monte Carlo sampling (N = 100) from [Q10, Q25, Q50, Q75, Q90] with fixed seed
-            rng = np.random.default_rng(42)
-            quantile_keys = ["Q10", "Q25", "Q50", "Q75", "Q90"]
-            mc_rows = {f: np.full(n_mc, q50_row[f], dtype=float) for f in features}
-            for mf in missing_features:
-                q_pool = [float(feature_stats[mf]["quantiles"][qk]) for qk in quantile_keys]
-                mc_rows[mf] = rng.choice(q_pool, size=n_mc, replace=True)
+            ref_cohort = self._get_reference_cohort(disease, bundle)
+            if ref_cohort:
+                ref_df = pd.DataFrame(ref_cohort)[features].astype(float)
+                # Compute standardized Euclidean distance across observed features
+                if observed_features:
+                    dist_sq = np.zeros(len(ref_df), dtype=float)
+                    for obs_f in observed_features:
+                        q_map = feature_stats[obs_f]["quantiles"]
+                        scale = max(float(q_map["Q75"]) - float(q_map["Q25"]), float(q_map["Q90"]) - float(q_map["Q10"]), 1e-3)
+                        diff = (ref_df[obs_f].to_numpy(dtype=float) - float(feature_values[obs_f])) / scale
+                        dist_sq += diff * diff
+                    order = np.argsort(dist_sq)
+                else:
+                    order = np.arange(len(ref_df))
 
-            mc_df = pd.DataFrame(mc_rows)[features]
+                if len(ref_df) >= n_mc:
+                    nn_df = ref_df.iloc[order[:n_mc]].copy().reset_index(drop=True)
+                else:
+                    rng = np.random.default_rng(42)
+                    chosen_idx = rng.choice(order, size=n_mc, replace=True)
+                    nn_df = ref_df.iloc[chosen_idx].copy().reset_index(drop=True)
+
+                # Pin observed features to user's actual values while preserving correlated missing tuples
+                mc_df = nn_df.copy()
+                for obs_f in observed_features:
+                    mc_df[obs_f] = float(feature_values[obs_f])
+
+                # Use correlated neighbor median for point-estimate SHAP row
+                eval_row = dict(q50_row)
+                for mf in missing_features:
+                    eval_row[mf] = float(np.median(mc_df[mf].to_numpy(dtype=float)))
+                x_eval_df = pd.DataFrame([eval_row])[features]
+            else:
+                # Fallback if reference_cohort is absent
+                rng = np.random.default_rng(42)
+                quantile_keys = ["Q10", "Q25", "Q50", "Q75", "Q90"]
+                mc_rows = {f: np.full(n_mc, q50_row[f], dtype=float) for f in features}
+                for mf in missing_features:
+                    q_pool = [float(feature_stats[mf]["quantiles"][qk]) for qk in quantile_keys]
+                    mc_rows[mf] = rng.choice(q_pool, size=n_mc, replace=True)
+                mc_df = pd.DataFrame(mc_rows)[features]
+
             mc_probs = cal_model.predict_proba(mc_df)[:, 1] * 100.0
 
             risk_p10 = round(float(np.percentile(mc_probs, 10)), 2)
@@ -504,9 +556,10 @@ class HealthAIMLEngine:
                 uncertainty_level = "Cao"
 
             # One-at-a-time (OAT) sensitivity analysis to rank missing indicators
+            base_eval_dict = x_eval_df.iloc[0].to_dict()
             for mf in missing_features:
-                row_low = dict(q50_row)
-                row_high = dict(q50_row)
+                row_low = dict(base_eval_dict)
+                row_high = dict(base_eval_dict)
                 row_low[mf] = float(feature_stats[mf]["quantiles"]["Q10"])
                 row_high[mf] = float(feature_stats[mf]["quantiles"]["Q90"])
                 oat_df = pd.DataFrame([row_low, row_high])[features]
@@ -526,7 +579,7 @@ class HealthAIMLEngine:
         prob_for_level = risk_p50 / 100.0
         risk_level = self.classify_risk_level(prob_for_level, t_low, t_high)
 
-        shap_items = self._compute_calibrated_shap(disease, x_q50_df)
+        shap_items, shap_meta = self._compute_calibrated_shap(disease, x_eval_df)
 
         return {
             "disease_type": disease,
@@ -546,6 +599,7 @@ class HealthAIMLEngine:
             "top_missing_recommendation": top_missing_recommendation,
             "missing_sensitivity": missing_sensitivity,
             "shap_explanations": shap_items,
+            "shap_meta": shap_meta,
         }
 
     @staticmethod
@@ -669,6 +723,7 @@ class HealthAIMLEngine:
         threshold_overrides: Optional[Dict[str, Tuple[float, float]]] = None,
     ) -> Dict[str, Any]:
         """Validate inputs, derive BMI/eGFR, predict all 3 diseases, and build Domino + NLG outputs."""
+        validate_creatinine_unit(creatinine_unit)
         validate_clinical_inputs(metrics, indicator_bounds)
         feature_values, derived_notes = self.build_feature_vector(
             profile=profile,

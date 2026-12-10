@@ -586,6 +586,14 @@ def train_all_models() -> Dict[str, Any]:
             fairness_audit = compute_fairness_audit(X_test, y_test, test_probs, eval_threshold)
             feature_stats = compute_feature_quantiles(X_train)
 
+            # Sample 200 real validation records for biologically correlated uncertainty imputation
+            ref_n = min(200, len(X_val))
+            ref_df = X_val.sample(n=ref_n, random_state=42)
+            reference_cohort = [
+                {col: round(float(row[col]), 4) for col in X.columns}
+                for _, row in ref_df.iterrows()
+            ]
+
             artifact_path = ARTIFACTS_DIR / spec["filename"]
             artifact_rel_path = f"artifacts/{spec['filename']}"
             bundle = {
@@ -600,6 +608,7 @@ def train_all_models() -> Dict[str, Any]:
                 "t_low": t_low,
                 "t_high": t_high,
                 "feature_stats": feature_stats,
+                "reference_cohort": reference_cohort,
                 "metrics": metrics,
             }
             joblib.dump(bundle, artifact_path, compress=3)
@@ -616,6 +625,7 @@ def train_all_models() -> Dict[str, Any]:
                 },
                 "features": list(X.columns),
                 "feature_stats": feature_stats,
+                "reference_cohort": reference_cohort,
                 "thresholds": {
                     "eval_threshold": eval_threshold,
                     "t_low": t_low,

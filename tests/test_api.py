@@ -389,7 +389,8 @@ def test_missing_indicators_monte_carlo_uncertainty_and_top1_oat(test_env):
         )
         assert det1["uncertainty_spread"] > 0.0
         assert det1["uncertainty_level"] in ("Thấp", "Trung bình", "Cao")
-        assert "Monte Carlo" in det1["uncertainty_note"]
+        assert "N=100" in det1["uncertainty_note"]
+        assert "tương quan" in det1["uncertainty_note"].lower()
         # Reproducibility with fixed seed
         assert det1["risk_percentage"] == det2["risk_percentage"]
         assert det1["risk_min_uncertainty"] == det2["risk_min_uncertainty"]
@@ -639,3 +640,89 @@ def test_admin_overview_user_management_and_static_spa(test_env):
     assert client.get("/").status_code == 200
     assert client.get("/static/style.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200
+
+
+
+# ---------------------------------------------------------------------------
+# 10. Hotfix Verifications: Strict Creatinine Unit, SHAP Additivity, Secret Key
+# ---------------------------------------------------------------------------
+
+def test_strict_creatinine_unit_validation(test_env):
+    # Direct unit test: unsupported unit must raise ValueError (no >15 heuristic)
+    with pytest.raises(ValueError):
+        calculate_egfr_ckd_epi_2021(creatinine=90.0, age=45, gender="Male", unit="mmol/L")
+    with pytest.raises(ValueError):
+        calculate_egfr_ckd_epi_2021(creatinine=1.0, age=45, gender="Male", unit="g/L")
+
+    # Case-insensitive valid units accepted
+    val_mg = calculate_egfr_ckd_epi_2021(creatinine=1.0, age=45, gender="Male", unit="MG/DL")
+    val_umol = calculate_egfr_ckd_epi_2021(creatinine=88.4, age=45, gender="Male", unit="UMOL/L")
+    assert val_mg == pytest.approx(val_umol, abs=0.05)
+
+    # API returns HTTP 422 on invalid creatinine_unit
+    client = test_env["client"]
+    reg = _register_and_login(client, "unitcheck@test.vn")
+    headers = {"Authorization": f"Bearer {reg['access_token']}"}
+    res_bad = client.post(
+        "/api/assessments",
+        headers=headers,
+        json={
+            "creatinine_unit": "mmol/L",
+            "metrics": {"SYS_BP": 120.0, "DIA_BP": 80.0, "CREATININ": 90.0},
+        },
+    )
+    assert res_bad.status_code == 422
+
+
+def test_shap_additivity_and_reference_cohort_loaded(test_env):
+    import pandas as pd
+
+    engine = test_env["ml_engine"]
+    meta = engine.load_metadata()
+    for disease in ("Cardiovascular", "Diabetes", "CKD"):
+        ref_cohort = meta["models"][disease].get("reference_cohort", [])
+        assert len(ref_cohort) == 200
+
+        bundle = engine.get_bundle(disease)
+        features = bundle["features"]
+        row_dict = {f: float(ref_cohort[0][f]) for f in features}
+        pred = engine.predict_disease(disease, row_dict)
+
+        shap_items = pred["shap_explanations"]
+        shap_meta = pred["shap_meta"]
+        sum_raw = sum(item["raw_shap_value"] for item in shap_items)
+        assert shap_meta["base_value"] + sum_raw == pytest.approx(shap_meta["raw_margin"], abs=1e-3)
+
+        # Verify against base tree estimator's true native margin/output
+        x_df = pd.DataFrame([row_dict])[features]
+        base_tree, _ = engine._get_tree_and_calibrator(bundle)
+        if disease == "Cardiovascular":
+            true_margin = float(base_tree.predict(x_df, output_margin=True)[0])
+        elif disease == "Diabetes":
+            true_margin = float(base_tree.predict(x_df, raw_score=True)[0])
+        else:
+            true_margin = float(base_tree.predict_proba(x_df)[0, 1])
+        assert shap_meta["raw_margin"] == pytest.approx(true_margin, abs=1e-3)
+
+
+def test_secret_key_not_hardcoded_and_gitignored(tmp_path: Path):
+    from app.main import SECRET_KEY, _load_or_create_secret_key
+
+    assert SECRET_KEY != "healthai-hmac-sha256-secret-key-2026"
+    assert len(SECRET_KEY) >= 32
+
+    # Auto-generation into a fresh file produces a 64-char hex (256-bit) key and persists it
+    key_file = tmp_path / ".secret_key"
+    old_env = os.environ.pop("HEALTHAI_SECRET_KEY", None)
+    try:
+        k1 = _load_or_create_secret_key(secret_file=key_file)
+        k2 = _load_or_create_secret_key(secret_file=key_file)
+        assert len(k1) == 64
+        assert k1 == k2
+        assert key_file.exists()
+    finally:
+        if old_env is not None:
+            os.environ["HEALTHAI_SECRET_KEY"] = old_env
+
+    gitignore_text = (BASE_DIR / ".gitignore").read_text(encoding="utf-8")
+    assert ".secret_key" in gitignore_text
