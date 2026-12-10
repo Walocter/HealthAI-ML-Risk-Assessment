@@ -55,24 +55,34 @@ DISEASE_VN_NAMES = {
 }
 
 INDICATOR_VN_NAMES = {
-    "HEIGHT": "Chiều cao",
-    "WEIGHT": "Cân nặng",
-    "BMI": "Chỉ số BMI",
-    "SYS_BP": "Huyết áp tâm thu",
-    "DIA_BP": "Huyết áp tâm trương",
-    "PULSE": "Nhịp tim lúc nghỉ",
-    "GLUCOSE": "Đường huyết lúc đói",
-    "HBA1C": "HbA1c",
-    "CHOLESTEROL": "Cholesterol toàn phần",
-    "TRIGLYCERIDE": "Triglyceride",
-    "CREATININ": "Creatinine huyết thanh",
-    "ALBUMIN_ACR": "Albumin/Creatinine niệu (ACR)",
-    "BUN": "Ure máu (BUN)",
-    "EGFR": "Mức lọc cầu thận (eGFR)",
+    "AGE": "Độ tuổi",
+    "GENDER_MALE": "Giới tính",
+    "HEIGHT": "Chiều cao (cm)",
+    "WEIGHT": "Cân nặng (kg)",
+    "BMI": "Chỉ số khối cơ thể (BMI)",
+    "SYS_BP": "Huyết áp tâm thu (mmHg)",
+    "DIA_BP": "Huyết áp tâm trương (mmHg)",
+    "PULSE": "Nhịp tim lúc nghỉ (nhịp/phút)",
+    "GLUCOSE": "Đường huyết lúc đói (mmol/L)",
+    "HBA1C": "Chỉ số đường huyết HbA1c (%)",
+    "CHOLESTEROL": "Cholesterol toàn phần (mmol/L)",
+    "TRIGLYCERIDE": "Mỡ máu Triglyceride (mmol/L)",
+    "CREATININ": "Creatinine huyết thanh (µmol/L)",
+    "ALBUMIN_ACR": "Tỷ lệ đạm niệu (ACR, mg/g)",
+    "BUN": "Ure máu (BUN, mmol/L)",
+    "EGFR": "Độ lọc cầu thận (eGFR)",
     "SMOKING_CODE": "Tình trạng hút thuốc",
     "ALCOHOL_CODE": "Mức tiêu thụ rượu bia",
     "ACTIVITY_CODE": "Mức độ vận động",
-    "SLEEP_HOURS": "Giờ ngủ mỗi ngày",
+    "SLEEP_HOURS": "Thời lượng ngủ mỗi ngày (giờ)",
+    "FAMILY_HISTORY_CARDIO": "Tiền sử gia đình mắc bệnh tim",
+    "FAMILY_HISTORY_DIABETES": "Tiền sử gia đình tiểu đường",
+}
+
+RISK_LEVEL_VN_LABELS = {
+    "Low": "Thấp (An toàn)",
+    "Medium": "Trung bình (Vùng xám)",
+    "High": "Cao (Cần khám sớm)",
 }
 
 SMOKING_MAP = {"Never": 0.0, "Former": 1.0, "Current": 2.0}
@@ -632,7 +642,7 @@ class HealthAIMLEngine:
                 {
                     "from": "Cardiovascular",
                     "to": "CKD",
-                    "driver": "Huyết áp tâm thu (SYS_BP)",
+                    "driver": "Huyết áp tâm thu (mmHg)",
                     "strength": "High" if cardio_r >= 60.0 else "Moderate",
                     "mechanism": "Áp lực huyết động tăng cao thường đi kèm tăng nguy cơ suy giảm chức năng lọc cầu thận.",
                 }
@@ -642,7 +652,7 @@ class HealthAIMLEngine:
                 {
                     "from": "CKD",
                     "to": "Cardiovascular",
-                    "driver": "Chức năng lọc cầu thận (eGFR)",
+                    "driver": "Độ lọc cầu thận (eGFR)",
                     "strength": "High" if ckd_r >= 55.0 else "Moderate",
                     "mechanism": "Suy giảm chỉ số thận trong dữ liệu tổng hợp thường đồng biến với gánh nặng tim mạch.",
                 }
@@ -653,16 +663,16 @@ class HealthAIMLEngine:
                 {
                     "from": "Cardiovascular",
                     "to": "Diabetes",
-                    "driver": "Chuyển hóa nền (BMI & Lipid)",
+                    "driver": "Chuyển hóa nền (BMI & Mỡ máu)",
                     "strength": "Low",
-                    "mechanism": "Các chỉ số trục Tim - Thận - Chuyển hóa hiện tương đối ổn định trên mô hình sàng lọc.",
+                    "mechanism": "Các chỉ số liên kết Tim mạch – Thận – Chuyển hóa hiện tương đối ổn định trên mô hình sàng lọc.",
                 }
             )
 
         return {
-            "axis": "Cardio-Renal-Metabolic (CRM)",
+            "axis": "Liên kết Tim mạch – Thận – Chuyển hóa",
             "summary": (
-                f"Liên kết trục Tim - Thận - Chuyển hóa: Tim mạch {cardio_r:.1f}%, "
+                f"Liên kết Tim mạch – Thận – Chuyển hóa: Tim mạch {cardio_r:.1f}%, "
                 f"Tiểu đường {diab_r:.1f}%, Thận mạn {ckd_r:.1f}%. {DISCLAIMER_SCREENING}"
             ),
             "links": links,
@@ -678,7 +688,7 @@ class HealthAIMLEngine:
         risk = pred["risk_percentage"]
         r_min = pred["risk_min_uncertainty"]
         r_max = pred["risk_max_uncertainty"]
-        r_lvl = pred["risk_level"]
+        r_lvl_vn = RISK_LEVEL_VN_LABELS.get(pred["risk_level"], pred["risk_level"])
         top_drivers = [
             s["feature_name"]
             for s in pred["shap_explanations"][:3]
@@ -687,9 +697,9 @@ class HealthAIMLEngine:
         drivers_txt = ", ".join(top_drivers) if top_drivers else "các chỉ số nền hiện tại"
 
         narration = (
-            f"Mô hình {pred['model_name']} ước tính xác suất sàng lọc {d_vn} ở mức {r_lvl} "
-            f"({risk:.1f}%, biên độ bất định thiếu dữ liệu P10–P90: [{r_min:.1f}% - {r_max:.1f}%], "
-            f"mức bất định: {pred['uncertainty_level']}). Các yếu tố đóng góp làm tăng điểm rủi ro mô hình nổi bật: {drivers_txt}. "
+            f"Hệ thống ước tính nguy cơ sàng lọc {d_vn} ở mức {r_lvl_vn} "
+            f"({risk:.1f}%, khoảng dao động do thiếu dữ liệu P10–P90: [{r_min:.1f}% – {r_max:.1f}%], "
+            f"độ bất định: {pred['uncertainty_level']}). Các yếu tố nổi bật góp phần tăng điểm nguy cơ: {drivers_txt}. "
             f"{DISCLAIMER_SCREENING}"
         )
 

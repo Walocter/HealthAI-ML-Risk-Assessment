@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthAI - Hệ thống Phân tích &amp; Đánh giá Nguy cơ Sức khỏe ML/XAI</title>
+  <title>HealthAI — Hệ thống Sàng lọc &amp; Tư vấn Nguy cơ Sức khỏe Thông minh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,7 +13,6 @@
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <!-- Toast notification container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- AUTH VIEW -->
@@ -22,8 +21,8 @@
       <div class="auth-brand">
         <div class="brand-badge">H+</div>
         <div>
-          <h1>HealthAI Clinical Screening</h1>
-          <p>Phân tích nguy cơ Tim mạch · Tiểu đường Type 2 · Thận mạn (ML &amp; XAI)</p>
+          <h1>HealthAI — Sàng lọc Sức khỏe</h1>
+          <p>Đánh giá nguy cơ Tim mạch · Tiểu đường Type 2 · Bệnh thận mạn</p>
         </div>
       </div>
 
@@ -35,12 +34,12 @@
       <!-- Login Form -->
       <form id="login-form" class="auth-form">
         <div class="form-group">
-          <label for="login-email">Email</label>
+          <label for="login-email">Địa chỉ Email</label>
           <input type="email" id="login-email" required placeholder="dat.nguyen@healthai.vn" />
         </div>
         <div class="form-group">
           <label for="login-password">Mật khẩu</label>
-          <input type="password" id="login-password" required placeholder="Nhập mật khẩu" />
+          <input type="password" id="login-password" required placeholder="Nhập mật khẩu của bạn" />
         </div>
         <button type="submit" class="btn btn-primary btn-full">Đăng nhập hệ thống</button>
 
@@ -48,10 +47,10 @@
           <span class="demo-label">Tài khoản trình diễn nhanh:</span>
           <div class="demo-actions">
             <button type="button" id="btn-fill-demo-user" class="btn btn-outline btn-sm">
-              Điền TK Demo User
+              Điền TK Bệnh nhân mẫu
             </button>
             <button type="button" id="btn-fill-demo-admin" class="btn btn-outline btn-sm">
-              Điền TK Demo Admin
+              Điền TK Quản trị mẫu
             </button>
           </div>
         </div>
@@ -64,12 +63,12 @@
           <input type="text" id="reg-fullname" required minlength="2" placeholder="Nguyễn Văn An" />
         </div>
         <div class="form-group">
-          <label for="reg-email">Email</label>
+          <label for="reg-email">Địa chỉ Email</label>
           <input type="email" id="reg-email" required placeholder="an.nguyen@example.com" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label for="reg-password">Mật khẩu (>= 6 ký tự)</label>
+            <label for="reg-password">Mật khẩu (tối thiểu 6 ký tự)</label>
             <input type="password" id="reg-password" required minlength="6" />
           </div>
           <div class="form-group">
@@ -99,7 +98,7 @@
       </form>
 
       <div class="medical-disclaimer-inline">
-        <strong>Lưu ý y khoa:</strong> Hệ thống sử dụng mô hình thống kê trên dữ liệu tổng hợp phục vụ sàng lọc tham khảo, không thay thế chẩn đoán của bác sĩ.
+        <strong>Lưu ý y khoa:</strong> Kết quả phân tích mang tính sàng lọc tham khảo dựa trên dữ liệu thống kê tổng hợp, không thay thế thăm khám và chẩn đoán của bác sĩ chuyên khoa.
       </div>
     </div>
   </section>
@@ -112,39 +111,39 @@
         <div class="brand-badge">H+</div>
         <div>
           <div class="brand-title">HealthAI</div>
-          <div class="brand-sub" id="portal-role-label">Cổng Bệnh nhân</div>
+          <div class="brand-sub" id="portal-role-label">Cổng Sức khỏe Cá nhân</div>
         </div>
       </div>
 
       <!-- User Navigation -->
       <nav id="user-nav" class="sidebar-nav">
         <button type="button" class="nav-item active" data-tab="tab-dashboard">
-          <span class="nav-dot"></span> Tổng quan sức khỏe
+          <span class="nav-icon">🏥</span> Tổng quan sức khỏe
         </button>
         <button type="button" class="nav-item" data-tab="tab-assess">
-          <span class="nav-dot"></span> Đánh giá nguy cơ ML
+          <span class="nav-icon">🩺</span> Phân tích Nguy cơ Sức khỏe
         </button>
         <button type="button" class="nav-item" data-tab="tab-xai">
-          <span class="nav-dot"></span> Giải thích AI &amp; What-If
+          <span class="nav-icon">💡</span> Giải thích AI &amp; Lối sống
         </button>
         <button type="button" class="nav-item" data-tab="tab-profile">
-          <span class="nav-dot"></span> Hồ sơ sức khỏe
+          <span class="nav-icon">📋</span> Hồ sơ sức khỏe
         </button>
         <button type="button" class="nav-item" data-tab="tab-history">
-          <span class="nav-dot"></span> Lịch sử &amp; Báo cáo PDF
+          <span class="nav-icon">📄</span> Lịch sử &amp; Báo cáo PDF
         </button>
       </nav>
 
       <!-- Admin Navigation -->
       <nav id="admin-nav" class="sidebar-nav hidden">
         <button type="button" class="nav-item active" data-tab="tab-admin-overview">
-          <span class="nav-dot"></span> Giám sát Mô hình &amp; KPIs
+          <span class="nav-icon">📊</span> Giám sát Hệ thống &amp; Công bằng
         </button>
         <button type="button" class="nav-item" data-tab="tab-admin-triage">
-          <span class="nav-dot"></span> Điều chỉnh Ngưỡng kép
+          <span class="nav-icon">🎚️</span> Điều chỉnh Ngưỡng phân tầng
         </button>
         <button type="button" class="nav-item" data-tab="tab-admin-users">
-          <span class="nav-dot"></span> Quản lý Tài khoản
+          <span class="nav-icon">👥</span> Quản lý Tài khoản
         </button>
       </nav>
 
@@ -164,14 +163,14 @@
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" id="btn-toggle-sidebar" class="btn btn-outline btn-sm mobile-only">Menu</button>
+          <button type="button" id="btn-toggle-sidebar" class="btn btn-outline btn-sm mobile-only">Danh mục</button>
           <div>
             <h2 id="page-title">Tổng quan sức khỏe</h2>
-            <p id="page-subtitle">Theo dõi đa chiều nguy cơ Tim mạch · Tiểu đường · Thận mạn</p>
+            <p id="page-subtitle">Theo dõi toàn diện nguy cơ Tim mạch · Tiểu đường Type 2 · Bệnh thận mạn</p>
           </div>
         </div>
         <div class="topbar-right">
-          <span class="badge badge-info" id="topbar-patient-code">BN-2026</span>
+          <span class="badge badge-info" id="topbar-patient-code">Hồ sơ: BN-2026</span>
         </div>
       </header>
 
@@ -185,8 +184,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Xu hướng biến động nguy cơ 6 tháng qua</h3>
-                <p class="muted">Theo dõi diễn tiến xác suất sàng lọc (%) qua các kỳ đánh giá</p>
+                <h3>Biểu đồ xu hướng nguy cơ 6 tháng qua</h3>
+                <p class="muted">Theo dõi diễn tiến mức độ nguy cơ (%) qua từng kỳ kiểm tra định kỳ</p>
               </div>
             </div>
             <div class="chart-box">
@@ -197,8 +196,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Hiệu ứng Domino Tim – Thận – Chuyển hóa</h3>
-                <p class="muted">Phân tích liên kết chéo trên trục Cardio-Renal-Metabolic (CRM)</p>
+                <h3>Liên kết Tim mạch – Thận – Chuyển hóa</h3>
+                <p class="muted">Sơ đồ hiệu ứng Domino mô tả tác động chéo giữa 3 hệ cơ quan</p>
               </div>
             </div>
             <div id="dashboard-domino-box" class="domino-box"></div>
@@ -208,21 +207,21 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Lịch sử đánh giá gần đây</h3>
-              <p class="muted">Chọn một kỳ đo để xem chi tiết giải thích SHAP và mô phỏng What-If</p>
+              <h3>Lịch sử kiểm tra gần đây</h3>
+              <p class="muted">Bấm vào từng kỳ kiểm tra để xem giải thích chi tiết và mô phỏng cải thiện lối sống</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-goto-new-assess">+ Đánh giá mới</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-goto-new-assess">+ Kiểm tra sức khỏe mới</button>
           </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Mã kỳ đo</th>
-                  <th>Ngày đánh giá</th>
-                  <th>BMI (WPRO)</th>
+                  <th>Mã kỳ khám</th>
+                  <th>Ngày kiểm tra</th>
+                  <th>Chỉ số BMI (Châu Á)</th>
                   <th>Tim mạch</th>
-                  <th>Tiểu đường</th>
-                  <th>Thận mạn</th>
+                  <th>Tiểu đường Type 2</th>
+                  <th>Bệnh thận mạn</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -232,7 +231,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: ML ASSESSMENT STEPPER -->
+      <!-- TAB 2: HEALTH RISK ASSESSMENT STEPPER -->
       <section id="tab-assess" class="tab-panel">
         <div class="card">
           <div class="stepper-bar">
@@ -240,16 +239,16 @@
             <div class="step-line"></div>
             <div class="step-pill" data-step="2"><span>2</span> Nhập chỉ số xét nghiệm</div>
             <div class="step-line"></div>
-            <div class="step-pill" data-step="3"><span>3</span> Xác nhận &amp; Chạy ML</div>
+            <div class="step-pill" data-step="3"><span>3</span> Xác nhận &amp; Phân tích</div>
           </div>
 
           <!-- Step 1 -->
           <div id="assess-step-1" class="step-content active">
-            <h3>Bước 1: Đồng bộ thông tin nền từ Hồ sơ sức khỏe</h3>
-            <p class="muted">Các thông tin nhân khẩu học và lối sống được đồng bộ tự động làm biến đầu vào cho mô hình.</p>
+            <h3>Bước 1: Rà soát thông tin nền từ Hồ sơ sức khỏe</h3>
+            <p class="muted">Thông tin cá nhân, tiền sử gia đình và thói quen sinh hoạt được đồng bộ tự động trước khi phân tích.</p>
             <div id="step1-profile-summary" class="profile-summary-grid"></div>
             <div class="step-actions">
-              <button type="button" class="btn btn-outline" id="btn-step1-edit-profile">Chỉnh sửa hồ sơ</button>
+              <button type="button" class="btn btn-outline" id="btn-step1-edit-profile">Cập nhật hồ sơ cá nhân</button>
               <button type="button" class="btn btn-primary" id="btn-step1-next">Tiếp tục sang Bước 2 →</button>
             </div>
           </div>
@@ -258,34 +257,34 @@
           <div id="assess-step-2" class="step-content">
             <div class="step2-toolbar">
               <div>
-                <h3>Bước 2: Nhập chỉ số lâm sàng &amp; xét nghiệm</h3>
-                <p class="muted">Có thể bỏ trống các chỉ số xét nghiệm chưa có; hệ thống sẽ ước lượng bất định Monte Carlo (N=100).</p>
+                <h3>Bước 2: Nhập chỉ số sinh tồn &amp; xét nghiệm máu/nước tiểu</h3>
+                <p class="muted">Nếu chưa có kết quả xét nghiệm nào, bạn có thể để trống — hệ thống sẽ tự ước lượng khoảng dao động an toàn.</p>
               </div>
               <div class="toolbar-btns">
-                <button type="button" class="btn btn-outline btn-sm" id="btn-fill-sample-labs">Điền nhanh ca mẫu lâm sàng</button>
-                <button type="button" class="btn btn-warning-outline btn-sm" id="btn-clear-specialized-labs">Xóa chỉ số chuyên sâu (Test thiếu dữ liệu)</button>
+                <button type="button" class="btn btn-primary-soft btn-sm" id="btn-fill-sample-labs">Điền nhanh ca mẫu điển hình</button>
+                <button type="button" class="btn btn-warning-outline btn-sm" id="btn-clear-specialized-labs">Xóa trắng để thử thiếu dữ liệu</button>
               </div>
             </div>
 
             <div class="lab-groups">
               <div class="lab-group-card">
-                <h4>1. Sinh tồn &amp; Thể trạng</h4>
+                <h4>1. Chỉ số Sinh tồn &amp; Thể trạng</h4>
                 <div class="lab-grid" id="lab-group-vitals"></div>
               </div>
               <div class="lab-group-card">
-                <h4>2. Chuyển hóa, Đường huyết &amp; Lipid</h4>
+                <h4>2. Đường huyết &amp; Mỡ máu (Chuyển hóa)</h4>
                 <div class="lab-grid" id="lab-group-metabolic"></div>
               </div>
               <div class="lab-group-card">
-                <h4>3. Chức năng Thận (Tự động tính eGFR CKD-EPI 2021)</h4>
+                <h4>3. Chức năng Thận (Tự động tính Độ lọc cầu thận eGFR chuẩn quốc tế)</h4>
                 <div class="lab-grid" id="lab-group-renal"></div>
                 <div id="egfr-auto-preview" class="auto-preview-box hidden"></div>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="assess-notes">Ghi chú lâm sàng (tùy chọn)</label>
-              <input type="text" id="assess-notes" placeholder="Ví dụ: Khám sàng lọc định kỳ buổi sáng, nhịn ăn 8 giờ..." />
+              <label for="assess-notes">Ghi chú thêm của bạn (tùy chọn)</label>
+              <input type="text" id="assess-notes" placeholder="Ví dụ: Đo huyết áp buổi sáng lúc nghỉ ngơi, xét nghiệm máu sau khi nhịn ăn 8 tiếng..." />
             </div>
 
             <div id="step2-validation-banner" class="alert-banner alert-danger hidden"></div>
@@ -298,32 +297,32 @@
 
           <!-- Step 3 -->
           <div id="assess-step-3" class="step-content">
-            <h3>Bước 3: Xác nhận dữ liệu &amp; Thực thi Mô hình ML/XAI</h3>
-            <p class="muted">Kiểm tra lại các chỉ số đã nhập trước khi chạy dự báo calibrated + TreeSHAP + Monte Carlo.</p>
+            <h3>Bước 3: Xác nhận thông tin &amp; Phân tích Nguy cơ Sức khỏe</h3>
+            <p class="muted">Vui lòng kiểm tra lại các chỉ số trước khi hệ thống thực hiện phân tích đa bệnh lý.</p>
             <div id="step3-review-box" class="review-box"></div>
             <div class="medical-disclaimer-inline">
-              <strong>Miễn trừ trách nhiệm y khoa:</strong> Kết quả phân tích là sàng lọc thống kê từ dữ liệu tổng hợp, chỉ mang tính tham khảo; không dùng một lần đo để chẩn đoán bệnh lý.
+              <strong>Miễn trừ trách nhiệm y khoa:</strong> Kết quả chỉ mang tính sàng lọc tham khảo từ dữ liệu tổng hợp, tuyệt đối không dùng một lần đo để chẩn đoán bệnh lý hay thay thế bác sĩ.
             </div>
             <div class="step-actions">
               <button type="button" class="btn btn-outline" id="btn-step3-prev">← Quay lại Bước 2</button>
-              <button type="button" class="btn btn-primary" id="btn-run-ml-inference">Chạy Mô hình Dự báo (ML Inference)</button>
+              <button type="button" class="btn btn-primary" id="btn-run-ml-inference">Thực hiện Phân tích Nguy cơ Sức khỏe</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: XAI & WHAT-IF SIMULATOR -->
+      <!-- TAB 3: XAI & LIFESTYLE SIMULATOR -->
       <section id="tab-xai" class="tab-panel">
         <div class="card compact-card">
           <div class="xai-toolbar">
             <div class="form-group inline-select">
-              <label for="xai-assessment-select">Phiên đánh giá đang xem:</label>
+              <label for="xai-assessment-select">Kỳ kiểm tra đang xem:</label>
               <select id="xai-assessment-select"></select>
             </div>
             <div class="disease-pill-tabs" id="xai-disease-tabs">
-              <button type="button" class="pill-btn active" data-disease="Cardiovascular">Tim mạch</button>
+              <button type="button" class="pill-btn active" data-disease="Cardiovascular">Bệnh lý Tim mạch</button>
               <button type="button" class="pill-btn" data-disease="Diabetes">Tiểu đường Type 2</button>
-              <button type="button" class="pill-btn" data-disease="CKD">Thận mạn (CKD)</button>
+              <button type="button" class="pill-btn" data-disease="CKD">Bệnh thận mạn</button>
             </div>
           </div>
         </div>
@@ -334,9 +333,16 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 id="shap-chart-title">Giải thích TreeSHAP</h3>
-                <p class="muted">Mức đóng góp tương đối (%) vào điểm rủi ro mô hình (đỏ: tăng nguy cơ, xanh: bảo vệ)</p>
+                <h3 id="shap-chart-title">Yếu tố ảnh hưởng đến mức nguy cơ</h3>
+                <p class="muted">Đóng góp tương đối (%) của từng chỉ số vào điểm nguy cơ sàng lọc</p>
               </div>
+            </div>
+            <div class="shap-legend-banner">
+              <span class="legend-dot dot-red"></span>
+              <span>Thanh màu đỏ kéo sang phải <strong>làm tăng nguy cơ</strong></span>
+              <span class="legend-sep">•</span>
+              <span class="legend-dot dot-green"></span>
+              <span>Thanh màu xanh kéo sang trái <strong>giúp bảo vệ sức khỏe</strong></span>
             </div>
             <div class="chart-box">
               <canvas id="chart-shap-bars"></canvas>
@@ -346,28 +352,30 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Nhận định Y khoa (NLG) &amp; Hiệu ứng Domino</h3>
-                <p class="muted">Diễn giải tự động kèm khuyến nghị sàng lọc</p>
+                <h3>Nhận định Y khoa &amp; Liên kết Tim mạch – Thận – Chuyển hóa</h3>
+                <p class="muted">Giải thích dễ hiểu và khuyến nghị theo dõi dành riêng cho bạn</p>
               </div>
             </div>
             <div id="xai-narration-box" class="narration-box"></div>
           </div>
         </div>
 
-        <!-- Interactive What-If Simulator -->
+        <!-- Lifestyle Improvement Simulator -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Bộ Mô phỏng Kịch bản Nghịch đảo (What-If Simulator)</h3>
-              <p class="muted">Khóa cứng Tuổi, Giới tính &amp; Tiền sử gia đình; điều chỉnh chỉ số can thiệp để quan sát mức giảm nguy cơ</p>
+              <h3>Mô phỏng Cải thiện Lối sống</h3>
+              <p class="muted">Thử điều chỉnh cân nặng, huyết áp, đường huyết hoặc thói quen sinh hoạt để xem mức độ giảm nguy cơ dự kiến</p>
             </div>
             <div class="toolbar-btns">
-              <button type="button" id="btn-whatif-auto" class="btn btn-primary btn-sm">Tự động tìm kịch bản tối ưu nỗ lực</button>
-              <button type="button" id="btn-whatif-custom" class="btn btn-outline btn-sm">Chạy mô phỏng theo thanh trượt</button>
+              <button type="button" id="btn-whatif-auto" class="btn btn-primary btn-sm">Gợi ý lộ trình cải thiện nhẹ nhàng nhất</button>
+              <button type="button" id="btn-whatif-custom" class="btn btn-outline btn-sm">Mô phỏng theo mức bạn chọn</button>
             </div>
           </div>
 
           <div id="whatif-locked-badges" class="locked-badges"></div>
+
+          <div id="whatif-hero-callout" class="whatif-hero hidden"></div>
 
           <div class="grid-2-asym">
             <div class="whatif-sliders" id="whatif-sliders-container"></div>
@@ -386,8 +394,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Hồ sơ sức khỏe cá nhân (UC01)</h3>
-              <p class="muted">Cập nhật nhân khẩu học, nhân trắc học (BMI chuẩn WPRO Châu Á) và lối sống</p>
+              <h3>Hồ sơ sức khỏe cá nhân</h3>
+              <p class="muted">Cập nhật thông tin cơ bản, thể trạng (BMI chuẩn Châu Á) và thói quen sinh hoạt hàng ngày</p>
             </div>
             <div id="profile-bmi-live-badge" class="badge badge-info">BMI: --</div>
           </div>
@@ -427,47 +435,47 @@
               <input type="number" id="prof-weight" min="10" max="300" step="0.5" required />
             </div>
             <div class="form-group">
-              <label for="prof-sleep">Giờ ngủ trung bình / ngày</label>
+              <label for="prof-sleep">Thời lượng ngủ trung bình (giờ/ngày)</label>
               <input type="number" id="prof-sleep" min="2" max="16" step="0.5" />
             </div>
             <div class="form-group">
               <label for="prof-smoking">Tình trạng hút thuốc</label>
               <select id="prof-smoking">
-                <option value="Never">Không hút thuốc (Never)</option>
-                <option value="Former">Đã bỏ thuốc (Former)</option>
-                <option value="Current">Đang hút thuốc (Current)</option>
+                <option value="Never">Không hút thuốc</option>
+                <option value="Former">Đã bỏ thuốc</option>
+                <option value="Current">Đang hút thuốc</option>
               </select>
             </div>
             <div class="form-group">
               <label for="prof-alcohol">Mức tiêu thụ rượu bia</label>
               <select id="prof-alcohol">
-                <option value="None">Không (None)</option>
-                <option value="Moderate">Vừa phải (Moderate)</option>
-                <option value="Heavy">Nhiều (Heavy)</option>
+                <option value="None">Không uống</option>
+                <option value="Moderate">Uống vừa phải</option>
+                <option value="Heavy">Uống nhiều</option>
               </select>
             </div>
             <div class="form-group">
               <label for="prof-activity">Mức độ vận động thể lực</label>
               <select id="prof-activity">
-                <option value="Sedentary">Ít vận động (Sedentary)</option>
-                <option value="Moderate">Trung bình (Moderate)</option>
-                <option value="Active">Tích cực (Active)</option>
+                <option value="Sedentary">Ít vận động</option>
+                <option value="Moderate">Vận động trung bình</option>
+                <option value="Active">Vận động tích cực</option>
               </select>
             </div>
             <div class="form-group checkbox-group">
-              <label><input type="checkbox" id="prof-fam-cardio" /> Tiền sử gia đình mắc bệnh Tim mạch</label>
-              <label><input type="checkbox" id="prof-fam-diabetes" /> Tiền sử gia đình mắc Tiểu đường</label>
+              <label><input type="checkbox" id="prof-fam-cardio" /> Tiền sử gia đình mắc bệnh tim</label>
+              <label><input type="checkbox" id="prof-fam-diabetes" /> Tiền sử gia đình tiểu đường</label>
             </div>
             <div class="form-group span-2">
               <label for="prof-history">Tiền sử bệnh lý cá nhân</label>
-              <input type="text" id="prof-history" placeholder="Ví dụ: Tiền tăng huyết áp, rối loạn lipid máu..." />
+              <input type="text" id="prof-history" placeholder="Ví dụ: Tiền tăng huyết áp, rối loạn mỡ máu nhẹ..." />
             </div>
             <div class="form-group span-2">
-              <label for="prof-allergies">Dị ứng (thuốc / thực phẩm)</label>
+              <label for="prof-allergies">Tiền sử dị ứng (thuốc / thực phẩm)</label>
               <input type="text" id="prof-allergies" placeholder="Không ghi nhận dị ứng..." />
             </div>
             <div class="span-2 form-submit-row">
-              <button type="submit" class="btn btn-primary">Lưu thay đổi Hồ sơ</button>
+              <button type="submit" class="btn btn-primary">Lưu thông tin Hồ sơ</button>
             </div>
           </form>
         </div>
@@ -478,21 +486,21 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Lịch sử Đánh giá &amp; Xuất Báo cáo Y tế PDF (UC04)</h3>
-              <p class="muted">Phiếu báo cáo tiếng Việt chuẩn hóa kèm giải thích SHAP và tuyên bố miễn trừ trách nhiệm y khoa</p>
+              <h3>Lịch sử Kiểm tra &amp; Xuất Báo cáo Y tế PDF</h3>
+              <p class="muted">Tra cứu các kỳ đo trước đây và tải xuống phiếu tổng hợp kết quả sàng lọc tiếng Việt</p>
             </div>
           </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Mã kỳ đo</th>
-                  <th>Ngày giờ</th>
+                  <th>Mã kỳ khám</th>
+                  <th>Ngày kiểm tra</th>
                   <th>Chiều cao / Cân nặng</th>
-                  <th>BMI WPRO</th>
+                  <th>Chỉ số BMI (Châu Á)</th>
                   <th>Tim mạch</th>
-                  <th>Tiểu đường</th>
-                  <th>Thận mạn</th>
+                  <th>Tiểu đường Type 2</th>
+                  <th>Bệnh thận mạn</th>
                   <th>Hành động</th>
                 </tr>
               </thead>
@@ -510,24 +518,24 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Giám sát 3 Mô hình ML trên tập Test độc lập</h3>
-              <p class="muted">Các chỉ số hiệu năng thực nghiệm: Accuracy, Precision, Recall, F1, F2, PR-AUC, Brier Score</p>
+              <h3>Giám sát Hiệu năng 3 Mô hình trên tập Kiểm thử độc lập (Test)</h3>
+              <p class="muted">Theo dõi Độ chính xác, Độ nhạy (Recall), Độ đặc hiệu dự báo dương (Precision), F1, F2, PR-AUC và Brier Score</p>
             </div>
           </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Mô hình</th>
-                  <th>Bệnh lý</th>
-                  <th>Accuracy</th>
+                  <th>Tên mô hình</th>
+                  <th>Nhóm bệnh</th>
+                  <th>Độ chính xác</th>
                   <th>Precision</th>
-                  <th>Recall</th>
+                  <th>Độ nhạy (Recall)</th>
                   <th>F1-Score</th>
                   <th>F2-Score</th>
                   <th>PR-AUC</th>
                   <th>Brier</th>
-                  <th>Ngưỡng kép</th>
+                  <th>Ngưỡng phân tầng</th>
                 </tr>
               </thead>
               <tbody id="admin-models-tbody"></tbody>
@@ -538,8 +546,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Bảng Kiểm toán Công bằng (Fairness Audit - Recall theo Giới tính &amp; Nhóm tuổi)</h3>
-              <p class="muted">Trích xuất từ kết quả kiểm định tập Test trong metadata.json</p>
+              <h3>Kiểm toán Công bằng (Độ nhạy Recall theo Giới tính &amp; Nhóm tuổi)</h3>
+              <p class="muted">Đảm bảo mô hình sàng lọc không thiên lệch giữa các nhóm nhân khẩu học</p>
             </div>
           </div>
           <div id="admin-fairness-container" class="fairness-grid"></div>
@@ -551,13 +559,13 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>Công cụ Điều chỉnh Ngưỡng kép (Dual-Threshold Triage)</h3>
-              <p class="muted">Tinh chỉnh t_low và t_high trên tập Validation độc lập (525 mẫu/bệnh, tuyệt đối không chạm tập Test)</p>
+              <h3>Điều chỉnh Ngưỡng phân tầng kép (Tập Thẩm định Validation)</h3>
+              <p class="muted">Tinh chỉnh ngưỡng Thấp (t_low) và ngưỡng Cao (t_high) trên 525 mẫu thẩm định (tuyệt đối không chạm tập Kiểm thử Test)</p>
             </div>
           </div>
 
           <div class="form-group inline-select">
-            <label for="admin-triage-model-select">Chọn mô hình hiệu chỉnh:</label>
+            <label for="admin-triage-model-select">Chọn nhóm bệnh cần hiệu chỉnh:</label>
             <select id="admin-triage-model-select"></select>
           </div>
 
@@ -565,21 +573,21 @@
             <div class="triage-controls">
               <div class="slider-item">
                 <div class="slider-label-row">
-                  <label for="triage-low-slider">Ngưỡng thấp (t_low - ranh giới An toàn / Vùng xám)</label>
+                  <label for="triage-low-slider">Ngưỡng thấp (ranh giới An toàn / Vùng xám)</label>
                   <strong id="triage-low-val">0.25</strong>
                 </div>
                 <input type="range" id="triage-low-slider" min="0.10" max="0.60" step="0.005" value="0.25" />
               </div>
               <div class="slider-item">
                 <div class="slider-label-row">
-                  <label for="triage-high-slider">Ngưỡng cao (t_high - ranh giới Vùng xám / Nguy cơ cao)</label>
+                  <label for="triage-high-slider">Ngưỡng cao (ranh giới Vùng xám / Nguy cơ cao)</label>
                   <strong id="triage-high-val">0.65</strong>
                 </div>
                 <input type="range" id="triage-high-slider" min="0.35" max="0.90" step="0.005" value="0.65" />
               </div>
 
               <button type="button" id="btn-save-thresholds" class="btn btn-primary">
-                Lưu &amp; Tính toán trên tập Validation
+                Lưu ngưỡng &amp; Tính lại Ma trận nhầm lẫn
               </button>
 
               <div id="triage-cm-box" class="cm-box"></div>
@@ -601,14 +609,14 @@
           <div class="card-header">
             <div>
               <h3>Quản lý Tài khoản Người dùng</h3>
-              <p class="muted">Khóa / mở khóa quyền truy cập hoặc điều chỉnh vai trò tài khoản trong hệ thống</p>
+              <p class="muted">Theo dõi trạng thái hoạt động, khóa/mở khóa hoặc điều chỉnh vai trò tài khoản</p>
             </div>
           </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>ID</th>
+                  <th>Mã TK</th>
                   <th>Họ và tên</th>
                   <th>Email</th>
                   <th>Vai trò</th>

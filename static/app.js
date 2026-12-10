@@ -1,27 +1,88 @@
-/* HealthAI SPA Frontend Logic (Vanilla JS + Chart.js + html2pdf.js) */
+/* HealthAI SPA Frontend Logic — Hospital Clean UI (100% Vietnamese Localization) */
 (() => {
   "use strict";
 
   const TOKEN_KEY = "healthai_token";
+
   const DISEASE_LABELS = {
-    Cardiovascular: "Tim mạch",
+    Cardiovascular: "Bệnh lý Tim mạch",
     Diabetes: "Tiểu đường Type 2",
-    CKD: "Thận mạn (CKD)",
+    CKD: "Bệnh thận mạn",
   };
+
   const TIER_MAP = {
-    Low: { label: "An toàn", badge: "badge-safe", cls: "tier-low" },
-    Medium: { label: "Vùng xám lâm sàng", badge: "badge-warn", cls: "tier-medium" },
-    High: { label: "Nguy cơ cao", badge: "badge-danger", cls: "tier-high" },
+    Low: { label: "Thấp (An toàn)", short: "An toàn", badge: "badge-safe", cls: "tier-low", color: "#16A34A", bg: "#DCFCE7" },
+    Medium: { label: "Trung bình (Vùng xám)", short: "Vùng xám", badge: "badge-warn", cls: "tier-medium", color: "#D97706", bg: "#FEF3C7" },
+    High: { label: "Cao (Cần khám sớm)", short: "Nguy cơ cao", badge: "badge-danger", cls: "tier-high", color: "#DC2626", bg: "#FEE2E2" },
   };
+
+  const FEATURE_VN_MAP = {
+    AGE: "Độ tuổi",
+    GENDER_MALE: "Giới tính",
+    HEIGHT: "Chiều cao (cm)",
+    WEIGHT: "Cân nặng (kg)",
+    WeightKg: "Cân nặng (kg)",
+    BMI: "Chỉ số khối cơ thể (BMI)",
+    SYS_BP: "Huyết áp tâm thu (mmHg)",
+    DIA_BP: "Huyết áp tâm trương (mmHg)",
+    PULSE: "Nhịp tim lúc nghỉ (nhịp/phút)",
+    GLUCOSE: "Đường huyết lúc đói (mmol/L)",
+    FASTING_GLUCOSE: "Đường huyết lúc đói (mmol/L)",
+    HBA1C: "Chỉ số đường huyết HbA1c (%)",
+    CHOLESTEROL: "Cholesterol toàn phần (mmol/L)",
+    TOTAL_CHOLESTEROL: "Cholesterol toàn phần (mmol/L)",
+    TRIGLYCERIDE: "Mỡ máu Triglyceride (mmol/L)",
+    CREATININ: "Creatinine huyết thanh (µmol/L)",
+    CREATININE: "Creatinine huyết thanh (µmol/L)",
+    ALBUMIN_ACR: "Tỷ lệ đạm niệu (ACR, mg/g)",
+    ACR: "Tỷ lệ đạm niệu (ACR, mg/g)",
+    BUN: "Ure máu (BUN, mmol/L)",
+    EGFR: "Độ lọc cầu thận (eGFR)",
+    SMOKING_CODE: "Tình trạng hút thuốc",
+    SMOKING_STATUS: "Tình trạng hút thuốc",
+    ALCOHOL_CODE: "Mức tiêu thụ rượu bia",
+    ACTIVITY_CODE: "Mức độ vận động",
+    PHYSICAL_ACTIVITY: "Mức độ vận động",
+    SLEEP_HOURS: "Thời lượng ngủ mỗi ngày (giờ)",
+    FAMILY_HISTORY_CARDIO: "Tiền sử gia đình mắc bệnh tim",
+    FAMILY_HISTORY_DIABETES: "Tiền sử gia đình tiểu đường",
+  };
+
+  const ENUM_VN_MAP = {
+    Never: "Không hút",
+    Former: "Đã bỏ thuốc",
+    Current: "Đang hút thuốc",
+    None: "Không uống",
+    Sedentary: "Ít vận động",
+    Low: "Thấp",
+    Moderate: "Trung bình",
+    Active: "Vận động tích cực",
+    High: "Cao",
+    Heavy: "Uống nhiều",
+    Male: "Nam",
+    Female: "Nữ",
+    Other: "Khác",
+    Normal: "Bình thường",
+    Warning: "Cần chú ý",
+    Critical: "Bất thường cao",
+    Active_Status: "Hoạt động",
+  };
+
+  const STRENGTH_VN = {
+    High: { label: "Tác động mạnh", badge: "badge-danger", stroke: "#DC2626" },
+    Moderate: { label: "Tác động trung bình", badge: "badge-warn", stroke: "#D97706" },
+    Low: { label: "Liên kết ổn định", badge: "badge-safe", stroke: "#16A34A" },
+  };
+
   const TAB_TITLES = {
-    "tab-dashboard": ["Tổng quan sức khỏe", "Theo dõi đa chiều nguy cơ Tim mạch · Tiểu đường · Thận mạn"],
-    "tab-assess": ["Đánh giá nguy cơ ML", "Quy trình 3 bước nhập chỉ số lâm sàng và chạy mô hình calibrated"],
-    "tab-xai": ["Giải thích AI & What-If", "Phân tích TreeSHAP, Hiệu ứng Domino và Mô phỏng kịch bản nghịch đảo"],
-    "tab-profile": ["Hồ sơ sức khỏe", "Quản lý thông tin nền, nhân trắc học BMI WPRO và lối sống"],
-    "tab-history": ["Lịch sử & Xuất Báo cáo PDF", "Tra cứu toàn bộ các kỳ đo và xuất phiếu báo cáo y tế chuẩn hóa"],
-    "tab-admin-overview": ["Giám sát Mô hình & KPIs", "Độ đo tập Test độc lập và Kiểm toán Công bằng (Fairness Audit)"],
-    "tab-admin-triage": ["Điều chỉnh Ngưỡng kép", "Hiệu chỉnh t_low / t_high trên tập Validation và xem Confusion Matrix"],
-    "tab-admin-users": ["Quản lý Tài khoản", "Theo dõi, khóa/mở khóa và phân quyền người dùng hệ thống"],
+    "tab-dashboard": ["Tổng quan sức khỏe", "Theo dõi toàn diện nguy cơ Tim mạch · Tiểu đường Type 2 · Bệnh thận mạn"],
+    "tab-assess": ["Phân tích Nguy cơ Sức khỏe", "Quy trình 3 bước nhập chỉ số và đánh giá nguy cơ đa bệnh lý"],
+    "tab-xai": ["Giải thích AI & Mô phỏng Cải thiện Lối sống", "Hiểu rõ nguyên nhân nguy cơ và thử nghiệm thay đổi lối sống an toàn"],
+    "tab-profile": ["Hồ sơ sức khỏe", "Quản lý thông tin cá nhân, chỉ số BMI chuẩn Châu Á và thói quen sinh hoạt"],
+    "tab-history": ["Lịch sử & Xuất Báo cáo PDF", "Tra cứu các kỳ kiểm tra và tải phiếu báo cáo y tế tiếng Việt"],
+    "tab-admin-overview": ["Giám sát Hệ thống & Kiểm toán Công bằng", "Hiệu năng thực nghiệm trên tập Kiểm thử và Độ nhạy theo từng nhóm"],
+    "tab-admin-triage": ["Điều chỉnh Ngưỡng phân tầng kép", "Hiệu chỉnh ngưỡng trên tập Thẩm định (Validation) và xem Ma trận nhầm lẫn"],
+    "tab-admin-users": ["Quản lý Tài khoản Người dùng", "Theo dõi trạng thái, khóa/mở khóa và phân quyền hệ thống"],
   };
 
   const state = {
@@ -56,15 +117,52 @@
       .replace(/'/g, "&#39;");
   }
 
+  function vnFeatureName(codeOrName) {
+    if (!codeOrName) return "";
+    return FEATURE_VN_MAP[codeOrName] || codeOrName;
+  }
+
+  function vnEnum(val) {
+    if (val === null || val === undefined) return "-";
+    if (val === "Active") return "Hoạt động";
+    return ENUM_VN_MAP[val] || String(val);
+  }
+
+  function vnActivity(val) {
+    if (val === "Sedentary" || val === "Low") return "Ít vận động";
+    if (val === "Moderate") return "Vận động trung bình";
+    if (val === "Active" || val === "High") return "Vận động tích cực";
+    return val || "-";
+  }
+
+  function vnSmoking(val) {
+    if (val === "Never") return "Không hút";
+    if (val === "Former") return "Đã bỏ thuốc";
+    if (val === "Current") return "Đang hút thuốc";
+    return val || "-";
+  }
+
+  function localizeText(text) {
+    if (!text) return "";
+    return String(text)
+      .replace(/Cardio-Renal-Metabolic \(CRM\)/g, "Liên kết Tim mạch – Thận – Chuyển hóa")
+      .replace(/\bCardiovascular\b/g, "Bệnh lý Tim mạch")
+      .replace(/\bDiabetes\b/g, "Tiểu đường Type 2")
+      .replace(/\bCKD\b/g, "Bệnh thận mạn")
+      .replace(/\bSYS_BP\b/g, "Huyết áp tâm thu (mmHg)")
+      .replace(/\bDIA_BP\b/g, "Huyết áp tâm trương (mmHg)")
+      .replace(/\bMedium\b/g, "Trung bình (Vùng xám)")
+      .replace(/\bLow\b/g, "Thấp (An toàn)")
+      .replace(/\bHigh\b/g, "Cao (Cần khám sớm)");
+  }
+
   function showToast(message, type = "info") {
     const container = document.getElementById("toast-container");
     const el = document.createElement("div");
     el.className = `toast ${type}`;
     el.textContent = message;
     container.appendChild(el);
-    setTimeout(() => {
-      el.remove();
-    }, 4200);
+    setTimeout(() => el.remove(), 4200);
   }
 
   async function apiFetch(path, options = {}) {
@@ -80,7 +178,7 @@
       data = null;
     }
     if (!res.ok) {
-      const msg = (data && (data.detail || data.message)) || `Lỗi HTTP ${res.status}`;
+      const msg = (data && (data.detail || data.message)) || `Lỗi hệ thống (${res.status})`;
       if (res.status === 401 && path !== "/api/auth/login" && path !== "/api/auth/register") {
         logout(false);
       }
@@ -120,6 +218,94 @@
       Math.pow(0.9938, age || 40) *
       sexFactor;
     return Math.round(val * 100) / 100;
+  }
+
+  // ---------------- Reusable Visual Components ----------------
+  function renderRiskGaugeHtml(riskPct, thresholds) {
+    const pct = Math.max(0, Math.min(100, Number(riskPct) || 0));
+    const tLow = thresholds && thresholds.t_low ? Math.round(thresholds.t_low * 100) : 28;
+    const tHigh = thresholds && thresholds.t_high ? Math.round(thresholds.t_high * 100) : 60;
+    return `
+      <div class="risk-gauge-wrap">
+        <div class="risk-gauge-track">
+          <div class="risk-gauge-tick" style="left:${tLow}%" title="Ngưỡng an toàn: ${tLow}%"></div>
+          <div class="risk-gauge-tick" style="left:${tHigh}%" title="Ngưỡng nguy cơ cao: ${tHigh}%"></div>
+          <div class="risk-gauge-pointer" style="left:${pct}%" title="Mức hiện tại: ${pct.toFixed(1)}%"></div>
+        </div>
+        <div class="risk-gauge-labels">
+          <span>0% · An toàn</span>
+          <span>Vùng xám (${tLow}%–${tHigh}%)</span>
+          <span>100% · Cao</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDominoDiagramHtml(assessment) {
+    const predMap = Object.fromEntries((assessment.predictions || []).map((p) => [p.disease_type, p]));
+    const c = predMap.Cardiovascular || { risk_percentage: 0, risk_level: "Low" };
+    const d = predMap.Diabetes || { risk_percentage: 0, risk_level: "Low" };
+    const k = predMap.CKD || { risk_percentage: 0, risk_level: "Low" };
+
+    const tc = TIER_MAP[c.risk_level] || TIER_MAP.Medium;
+    const td = TIER_MAP[d.risk_level] || TIER_MAP.Medium;
+    const tk = TIER_MAP[k.risk_level] || TIER_MAP.Medium;
+
+    const firstDomino = (assessment.predictions || []).find((p) => p.domino_insight && p.domino_insight.links);
+    const links = (firstDomino && firstDomino.domino_insight.links) || [];
+
+    const linkStrength = (from, to) => {
+      const found = links.find((l) => l.from === from && l.to === to);
+      if (!found) return "#94A3B8";
+      return (STRENGTH_VN[found.strength] || STRENGTH_VN.Moderate).stroke;
+    };
+
+    const sCardioCkd = linkStrength("Cardiovascular", "CKD");
+    const sDiabCkd = linkStrength("Diabetes", "CKD");
+    const sCkdCardio = linkStrength("CKD", "Cardiovascular");
+    const sCardioDiab = linkStrength("Cardiovascular", "Diabetes");
+
+    return `
+      <div class="domino-svg-card">
+        <svg viewBox="0 0 420 205" class="domino-svg" role="img" aria-label="Sơ đồ liên kết Tim mạch - Thận - Chuyển hóa">
+          <defs>
+            <marker id="arr-high" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+            </marker>
+            <marker id="arr-mod" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+            </marker>
+            <marker id="arr-low" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" />
+            </marker>
+          </defs>
+
+          <!-- Cardio -> CKD -->
+          <path d="M 248 64 Q 308 88 318 124" fill="none" stroke="${sCardioCkd}" stroke-width="2.5" marker-end="url(#arr-${sCardioCkd === '#DC2626' ? 'high' : sCardioCkd === '#D97706' ? 'mod' : 'low'})" />
+          <!-- CKD -> Cardio -->
+          <path d="M 294 128 Q 252 104 234 72" fill="none" stroke="${sCkdCardio}" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-${sCkdCardio === '#DC2626' ? 'high' : sCkdCardio === '#D97706' ? 'mod' : 'low'})" />
+          <!-- Diabetes -> CKD -->
+          <path d="M 162 158 L 254 158" fill="none" stroke="${sDiabCkd}" stroke-width="2.5" marker-end="url(#arr-${sDiabCkd === '#DC2626' ? 'high' : sDiabCkd === '#D97706' ? 'mod' : 'low'})" />
+          <!-- Cardio <-> Diabetes -->
+          <path d="M 172 64 Q 116 90 104 124" fill="none" stroke="${sCardioDiab}" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-low)" />
+
+          <!-- Node 1: Tim mạch (Top) -->
+          <rect x="135" y="10" width="150" height="58" rx="14" fill="${tc.bg}" stroke="${tc.color}" stroke-width="2" />
+          <text x="210" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">Tim mạch</text>
+          <text x="210" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="${tc.color}">${c.risk_percentage.toFixed(1)}% · ${tc.short}</text>
+
+          <!-- Node 2: Chuyển hóa / Tiểu đường (Bottom Left) -->
+          <rect x="14" y="128" width="148" height="62" rx="14" fill="${td.bg}" stroke="${td.color}" stroke-width="2" />
+          <text x="88" y="152" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Chuyển hóa / Tiểu đường</text>
+          <text x="88" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="${td.color}">${d.risk_percentage.toFixed(1)}% · ${td.short}</text>
+
+          <!-- Node 3: Thận (Bottom Right) -->
+          <rect x="258" y="128" width="148" height="62" rx="14" fill="${tk.bg}" stroke="${tk.color}" stroke-width="2" />
+          <text x="332" y="152" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Chức năng Thận</text>
+          <text x="332" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="${tk.color}">${k.risk_percentage.toFixed(1)}% · ${tk.short}</text>
+        </svg>
+      </div>
+    `;
   }
 
   // ---------------- Auth & Navigation ----------------
@@ -185,7 +371,7 @@
     document.getElementById("user-avatar").textContent = (state.user.full_name || "U").trim().charAt(0).toUpperCase();
 
     const isAdmin = state.user.role === "Admin";
-    document.getElementById("portal-role-label").textContent = isAdmin ? "Cổng Quản trị viên" : "Cổng Bệnh nhân";
+    document.getElementById("portal-role-label").textContent = isAdmin ? "Cổng Quản trị Hệ thống" : "Cổng Sức khỏe Cá nhân";
     document.getElementById("user-nav").classList.toggle("hidden", isAdmin);
     document.getElementById("admin-nav").classList.toggle("hidden", !isAdmin);
 
@@ -193,7 +379,7 @@
     state.indicatorsByCode = Object.fromEntries(state.indicators.map((i) => [i.indicator_code, i]));
 
     if (isAdmin) {
-      document.getElementById("topbar-patient-code").textContent = "ADMIN PORTAL";
+      document.getElementById("topbar-patient-code").textContent = "QUẢN TRỊ VIÊN";
       await loadAdminPortalData();
       activateTab("tab-admin-overview");
     } else {
@@ -213,7 +399,7 @@
     if (!state.selectedAssessmentId && assessments.length > 0) {
       state.selectedAssessmentId = assessments[0].assessment_id;
     }
-    document.getElementById("topbar-patient-code").textContent = profile.patient_code || "BN-2026";
+    document.getElementById("topbar-patient-code").textContent = `Hồ sơ: ${profile.patient_code || "BN-2026"}`;
     renderDashboard();
     renderLabInputFields();
     renderProfileForm();
@@ -226,9 +412,9 @@
     const tbody = document.getElementById("dashboard-history-tbody");
 
     if (!state.assessments.length) {
-      cardsEl.innerHTML = `<div class="card">Chưa có kỳ đánh giá nào. Hãy vào tab <strong>Đánh giá nguy cơ ML</strong> để thực hiện lần đo đầu tiên.</div>`;
-      dominoEl.innerHTML = `<p class="muted">Chưa có dữ liệu trục Tim - Thận - Chuyển hóa.</p>`;
-      tbody.innerHTML = `<tr><td colspan="7" class="muted">Chưa có lịch sử đo.</td></tr>`;
+      cardsEl.innerHTML = `<div class="card">Chưa có kỳ kiểm tra nào. Hãy vào mục <strong>Phân tích Nguy cơ Sức khỏe</strong> để thực hiện lần đo đầu tiên.</div>`;
+      dominoEl.innerHTML = `<p class="muted">Chưa có dữ liệu liên kết Tim mạch – Thận – Chuyển hóa.</p>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="muted">Chưa có lịch sử kiểm tra.</td></tr>`;
       return;
     }
 
@@ -242,54 +428,57 @@
         const tier = TIER_MAP[p.risk_level] || TIER_MAP.Medium;
         const delta =
           p.change_from_last_month === null || p.change_from_last_month === undefined
-            ? "Kỳ đầu tiên"
-            : `${p.change_from_last_month > 0 ? "+" : ""}${p.change_from_last_month.toFixed(1)}% so với kỳ trước`;
+            ? "Kỳ kiểm tra đầu tiên"
+            : `${p.change_from_last_month > 0 ? "Tăng +" : "Giảm "}${p.change_from_last_month.toFixed(1)}% so với kỳ trước`;
         const uncText =
           p.risk_max_uncertainty > p.risk_min_uncertainty
-            ? `Khoảng bất định P10–P90: [${p.risk_min_uncertainty.toFixed(1)}% – ${p.risk_max_uncertainty.toFixed(1)}%]`
-            : `Đầy đủ chỉ số (bất định ~0%)`;
+            ? `Khoảng dao động do thiếu xét nghiệm: [${p.risk_min_uncertainty.toFixed(1)}% – ${p.risk_max_uncertainty.toFixed(1)}%]`
+            : `Đầy đủ chỉ số xét nghiệm (độ tin cậy cao)`;
+        const modelTooltip = p.model_name ? `Mô hình nội bộ: ${p.model_name}` : "Mô hình sàng lọc hiệu chỉnh";
         return `
           <div class="risk-card ${tier.cls}">
             <div class="risk-card-top">
-              <strong>${esc(DISEASE_LABELS[disease])}</strong>
+              <div class="risk-title-wrap">
+                <strong>${esc(DISEASE_LABELS[disease])}</strong>
+                <span class="model-info-dot" title="${esc(modelTooltip)}">i</span>
+              </div>
               <span class="badge ${tier.badge}">${esc(tier.label)}</span>
             </div>
             <div class="risk-value-row">
               <div class="risk-pct ${tier.cls}">${p.risk_percentage.toFixed(1)}%</div>
               <span class="muted">${esc(delta)}</span>
             </div>
-            <div class="risk-meta-line">${esc(p.model_name || "Calibrated ML")}</div>
+            ${renderRiskGaugeHtml(p.risk_percentage, p.thresholds)}
             <div class="risk-meta-line">${esc(uncText)}</div>
           </div>
         `;
       })
       .join("");
 
-    // Render 6-month Trend Chart
     renderTrendChart();
 
-    // Render Domino Insight
     const firstPredWithDomino = latest.predictions.find((p) => p.domino_insight && p.domino_insight.summary);
     const domino = (firstPredWithDomino && firstPredWithDomino.domino_insight) || {};
     const links = domino.links || [];
+
     dominoEl.innerHTML = `
-      <p>${esc(domino.summary || "Đang phân tích liên kết trục Tim - Thận - Chuyển hóa.")}</p>
+      ${renderDominoDiagramHtml(latest)}
       ${links
-        .map(
-          (lk) => `
-        <div class="domino-link">
-          <strong>${esc(DISEASE_LABELS[lk.from] || lk.from)} → ${esc(DISEASE_LABELS[lk.to] || lk.to)}</strong>
-          <span class="badge badge-info">${esc(lk.strength || "Moderate")}</span>
-          <div class="muted">Yếu tố dẫn truyền: ${esc(lk.driver)}</div>
-          ${lk.mechanism ? `<div>${esc(lk.mechanism)}</div>` : ""}
-        </div>
-      `
-        )
+        .map((lk) => {
+          const st = STRENGTH_VN[lk.strength] || STRENGTH_VN.Moderate;
+          return `
+            <div class="domino-link">
+              <strong>${esc(DISEASE_LABELS[lk.from] || lk.from)} → ${esc(DISEASE_LABELS[lk.to] || lk.to)}</strong>
+              <span class="badge ${st.badge}">${esc(st.label)}</span>
+              <div class="muted">Yếu tố dẫn truyền: ${esc(localizeText(lk.driver))}</div>
+              ${lk.mechanism ? `<div>${esc(localizeText(lk.mechanism))}</div>` : ""}
+            </div>
+          `;
+        })
         .join("")}
       <div class="medical-disclaimer-inline">${esc(latest.disclaimer)}</div>
     `;
 
-    // Render Recent History Rows
     tbody.innerHTML = state.assessments
       .slice(0, 6)
       .map((a) => {
@@ -304,7 +493,7 @@
             <td>${renderInlineRiskBadge(pm.CKD)}</td>
             <td>
               <button type="button" class="btn btn-outline btn-sm" onclick="window.__openAssessmentXai(${a.assessment_id})">
-                Xem chi tiết &amp; XAI
+                Xem giải thích &amp; Lối sống
               </button>
             </td>
           </tr>
@@ -316,7 +505,7 @@
   function renderInlineRiskBadge(pred) {
     if (!pred) return "-";
     const tier = TIER_MAP[pred.risk_level] || TIER_MAP.Medium;
-    return `<span class="badge ${tier.badge}">${pred.risk_percentage.toFixed(1)}%</span>`;
+    return `<span class="badge ${tier.badge}">${pred.risk_percentage.toFixed(1)}% · ${esc(tier.short)}</span>`;
   }
 
   function renderTrendChart() {
@@ -339,7 +528,7 @@
         labels,
         datasets: [
           {
-            label: "Tim mạch (%)",
+            label: "Bệnh lý Tim mạch (%)",
             data: getSeries("Cardiovascular"),
             borderColor: "#0284C7",
             backgroundColor: "rgba(2, 132, 199, 0.1)",
@@ -355,7 +544,7 @@
             borderWidth: 2.5,
           },
           {
-            label: "Thận mạn CKD (%)",
+            label: "Bệnh thận mạn (%)",
             data: getSeries("CKD"),
             borderColor: "#16A34A",
             backgroundColor: "rgba(22, 163, 74, 0.1)",
@@ -368,13 +557,13 @@
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          y: { beginAtZero: true, max: 100, title: { display: true, text: "Xác suất sàng lọc (%)" } },
+          y: { beginAtZero: true, max: 100, title: { display: true, text: "Mức độ nguy cơ (%)" } },
         },
       },
     });
   }
 
-  // ---------------- Tab 2: 3-Step Assessment Stepper ----------------
+  // ---------------- Tab 2: 3-Step Health Assessment ----------------
   function setStepperStep(stepNum) {
     document.querySelectorAll(".step-pill").forEach((pill) => {
       pill.classList.toggle("active", Number(pill.dataset.step) === stepNum);
@@ -388,14 +577,14 @@
     const p = state.profile;
     if (!p) return;
     const items = [
-      ["Mã bệnh nhân", p.patient_code],
-      ["Tuổi", `${p.age} tuổi`],
-      ["Giới tính", p.gender === "Male" ? "Nam" : p.gender === "Female" ? "Nữ" : "Khác"],
+      ["Mã hồ sơ bệnh nhân", p.patient_code],
+      ["Độ tuổi", `${p.age} tuổi`],
+      ["Giới tính", vnEnum(p.gender)],
       ["Chiều cao / Cân nặng", `${p.height_cm || "-"} cm / ${p.weight_kg || "-"} kg`],
-      ["BMI (WPRO)", p.bmi ? `${p.bmi} (${p.bmi_wpro?.category || ""})` : "-"],
-      ["Tiền sử Tim mạch GĐ", p.family_history_cardio ? "Có" : "Không"],
-      ["Tiền sử Tiểu đường GĐ", p.family_history_diabetes ? "Có" : "Không"],
-      ["Hút thuốc / Vận động", `${p.smoking_status} / ${p.physical_activity_level}`],
+      ["Chỉ số khối cơ thể (BMI)", p.bmi ? `${p.bmi} (${p.bmi_wpro?.category || ""})` : "-"],
+      ["Tiền sử gia đình mắc bệnh tim", p.family_history_cardio ? "Có" : "Không"],
+      ["Tiền sử gia đình tiểu đường", p.family_history_diabetes ? "Có" : "Không"],
+      ["Hút thuốc / Vận động", `${vnSmoking(p.smoking_status)} · ${vnActivity(p.physical_activity_level)}`],
     ];
     document.getElementById("step1-profile-summary").innerHTML = items
       .map(([k, v]) => `<div class="summary-kv"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`)
@@ -420,20 +609,24 @@
               : code === "WEIGHT"
               ? state.profile?.weight_kg || ""
               : "";
+          const labelVn = FEATURE_VN_MAP[code] || ind.indicator_name || code;
           return `
             <div class="lab-field">
-              <label for="lab-${code}">
-                <span>${esc(ind.indicator_name || code)}</span>
-                <span class="muted">${esc(ind.unit || "")}</span>
-              </label>
-              <input
-                type="number"
-                step="any"
-                id="lab-${code}"
-                data-code="${code}"
-                value="${esc(defVal)}"
-                placeholder="Bình thường: ${ind.normal_min ?? "-"}–${ind.normal_max ?? "-"}"
-              />
+              <div class="lab-field-head">
+                <label for="lab-${code}">${esc(labelVn)}</label>
+                <span class="badge badge-neutral" id="status-badge-${code}">Chưa nhập</span>
+              </div>
+              <div class="lab-input-row">
+                <input
+                  type="number"
+                  step="any"
+                  id="lab-${code}"
+                  data-code="${code}"
+                  value="${esc(defVal)}"
+                  placeholder="Chuẩn: ${ind.normal_min ?? "-"}–${ind.normal_max ?? "-"}"
+                />
+                <span class="lab-unit-tag">${esc(ind.unit || "")}</span>
+              </div>
               <div class="field-hint" id="hint-${code}"></div>
             </div>
           `;
@@ -465,57 +658,76 @@
     Object.entries(metrics).forEach(([code, val]) => {
       const inp = document.getElementById(`lab-${code}`);
       const hint = document.getElementById(`hint-${code}`);
+      const badge = document.getElementById(`status-badge-${code}`);
       const ind = state.indicatorsByCode[code];
-      if (!inp || !hint || !ind) return;
+      if (!inp || !hint || !ind || !badge) return;
 
       inp.classList.remove("input-error");
       if (val === null) {
+        badge.className = "badge badge-neutral";
+        badge.textContent = "Chưa nhập";
         hint.className = "field-hint muted";
-        hint.textContent = "Bỏ trống: sẽ mô phỏng bất định Q10–Q90";
+        hint.textContent = "Để trống: ước lượng tự động từ hồ sơ tương đồng";
         return;
       }
       if (!Number.isFinite(val) || val < ind.valid_min || val > ind.valid_max) {
         inp.classList.add("input-error");
+        badge.className = "badge badge-danger";
+        badge.textContent = "Lỗi biên sinh học";
         hint.className = "field-hint hint-error";
-        hint.textContent = `Ngoài biên hợp lệ [${ind.valid_min} – ${ind.valid_max}]`;
+        hint.textContent = `Chỉ số phải nằm trong [${ind.valid_min} – ${ind.valid_max}]`;
         hasError = true;
-        errors.push(`${ind.indicator_name} phải nằm trong [${ind.valid_min}, ${ind.valid_max}]`);
+        errors.push(`${vnFeatureName(code)} ngoài biên hợp lệ [${ind.valid_min}, ${ind.valid_max}]`);
         return;
       }
 
       if (code === "EGFR") {
         if (val < ind.normal_min) {
+          badge.className = "badge badge-warn";
+          badge.textContent = "Thấp hơn ngưỡng";
           hint.className = "field-hint hint-warn";
-          hint.textContent = `Thấp hơn ngưỡng tham chiếu (>= ${ind.normal_min})`;
+          hint.textContent = `Dưới mức tham chiếu (>= ${ind.normal_min})`;
         } else {
+          badge.className = "badge badge-safe";
+          badge.textContent = "Bình thường";
           hint.className = "field-hint hint-normal";
-          hint.textContent = "Trong ngưỡng tham chiếu";
+          hint.textContent = "Trong ngưỡng tham chiếu an toàn";
         }
-      } else if (val < ind.normal_min || val > ind.normal_max) {
+      } else if (val > ind.normal_max) {
+        badge.className = "badge badge-warn";
+        badge.textContent = "Cao hơn ngưỡng";
         hint.className = "field-hint hint-warn";
-        hint.textContent = `Ngoài khoảng bình thường (${ind.normal_min}–${ind.normal_max})`;
+        hint.textContent = `Vượt ngưỡng bình thường (${ind.normal_min}–${ind.normal_max})`;
+      } else if (val < ind.normal_min) {
+        badge.className = "badge badge-warn";
+        badge.textContent = "Thấp hơn ngưỡng";
+        hint.className = "field-hint hint-warn";
+        hint.textContent = `Thấp hơn ngưỡng bình thường (${ind.normal_min}–${ind.normal_max})`;
       } else {
+        badge.className = "badge badge-safe";
+        badge.textContent = "Bình thường";
         hint.className = "field-hint hint-normal";
-        hint.textContent = "Trong ngưỡng tham chiếu";
+        hint.textContent = "Trong ngưỡng tham chiếu an toàn";
       }
     });
 
     if (metrics.SYS_BP !== null && metrics.DIA_BP !== null && metrics.SYS_BP <= metrics.DIA_BP) {
       document.getElementById("lab-SYS_BP").classList.add("input-error");
       document.getElementById("lab-DIA_BP").classList.add("input-error");
+      document.getElementById("status-badge-SYS_BP").className = "badge badge-danger";
+      document.getElementById("status-badge-SYS_BP").textContent = "Sai huyết áp";
       document.getElementById("hint-SYS_BP").className = "field-hint hint-error";
-      document.getElementById("hint-SYS_BP").textContent = "SYS_BP phải > DIA_BP";
+      document.getElementById("hint-SYS_BP").textContent = "Huyết áp tâm thu phải lớn hơn tâm trương";
       hasError = true;
-      errors.push("Huyết áp tâm thu (SYS_BP) phải lớn hơn huyết áp tâm trương (DIA_BP).");
+      errors.push("Huyết áp tâm thu (mmHg) phải lớn hơn huyết áp tâm trương (mmHg).");
     }
 
-    // Auto CKD-EPI 2021 eGFR preview
     const previewEl = document.getElementById("egfr-auto-preview");
     if (metrics.EGFR === null && metrics.CREATININ !== null && !hasError) {
       const egfrEst = computeEgfrCkdEpi2021(metrics.CREATININ, state.profile?.age || 45, state.profile?.gender || "Male");
       if (egfrEst !== null) {
         previewEl.classList.remove("hidden");
-        previewEl.textContent = `Tự động ước tính eGFR (CKD-EPI 2021 không chủng tộc): ${egfrEst} mL/min/1.73m²`;
+        previewEl.textContent = `Tự động tính Độ lọc cầu thận (eGFR chuẩn CKD-EPI 2021): ${egfrEst} mL/min/1.73m²`;
       }
     } else {
       previewEl.classList.add("hidden");
@@ -552,7 +764,7 @@
       if (inp) inp.value = v;
     });
     validateStep2Realtime();
-    showToast("Đã điền ca mẫu lâm sàng (bỏ trống eGFR để tự tính CKD-EPI 2021).", "info");
+    showToast("Đã điền nhanh ca mẫu điển hình (tự động tính Độ lọc cầu thận eGFR).", "info");
   }
 
   function clearSpecializedLabs() {
@@ -561,7 +773,7 @@
       if (inp) inp.value = "";
     });
     validateStep2Realtime();
-    showToast("Đã xóa các chỉ số xét nghiệm chuyên sâu để kiểm thử bất định Monte Carlo.", "warning");
+    showToast("Đã xóa trắng các chỉ số xét nghiệm chuyên sâu để kiểm thử trường hợp thiếu dữ liệu.", "warning");
   }
 
   function renderStep3Review() {
@@ -569,8 +781,8 @@
     const entries = Object.entries(metrics).map(([code, val]) => {
       const ind = state.indicatorsByCode[code];
       return [
-        ind ? `${ind.indicator_name} (${ind.unit})` : code,
-        val === null ? "Bỏ trống (Monte Carlo)" : String(val),
+        vnFeatureName(code),
+        val === null ? "Chưa nhập (ước lượng tự động)" : `${val} ${ind?.unit || ""}`,
       ];
     });
     document.getElementById("step3-review-box").innerHTML = entries
@@ -580,13 +792,13 @@
 
   async function runMlInference() {
     if (!validateStep2Realtime()) {
-      showToast("Vui lòng sửa các lỗi biên sinh học ở Bước 2.", "error");
+      showToast("Vui lòng kiểm tra lại các chỉ số đang báo đỏ ở Bước 2.", "error");
       setStepperStep(2);
       return;
     }
     const btn = document.getElementById("btn-run-ml-inference");
     btn.disabled = true;
-    btn.textContent = "Đang chạy ML & TreeSHAP...";
+    btn.textContent = "Đang phân tích nguy cơ sức khỏe...";
     try {
       const metrics = collectLabValues();
       const notes = document.getElementById("assess-notes").value.trim() || null;
@@ -597,17 +809,17 @@
       state.mlDetailsByAssessment[created.assessment_id] = created.ml_details || {};
       state.selectedAssessmentId = created.assessment_id;
       await loadUserPortalData();
-      showToast("Phân tích ML & TreeSHAP hoàn tất!", "success");
+      showToast("Hoàn tất Phân tích Nguy cơ Sức khỏe!", "success");
       activateTab("tab-xai");
     } catch (err) {
       showToast(err.message, "error");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Chạy Mô hình Dự báo (ML Inference)";
+      btn.textContent = "Thực hiện Phân tích Nguy cơ Sức khỏe";
     }
   }
 
-  // ---------------- Tab 3: XAI & What-If Simulator ----------------
+  // ---------------- Tab 3: XAI & Lifestyle Improvement Simulator ----------------
   window.__openAssessmentXai = (assessmentId) => {
     state.selectedAssessmentId = assessmentId;
     activateTab("tab-xai");
@@ -634,7 +846,7 @@
 
     const assessment = getSelectedAssessment();
     if (!assessment) {
-      document.getElementById("xai-disease-cards").innerHTML = `<div class="card">Chưa có phiên đánh giá nào.</div>`;
+      document.getElementById("xai-disease-cards").innerHTML = `<div class="card">Chưa có kỳ kiểm tra nào.</div>`;
       return;
     }
 
@@ -650,21 +862,26 @@
         const topMissing = det.top_missing_recommendation;
         const spread = det.uncertainty_spread ?? p.uncertainty_spread ?? 0;
         const uLevel = det.uncertainty_level || p.uncertainty_level || "Thấp";
+        const modelTooltip = p.model_name ? `Mô hình nội bộ: ${p.model_name}` : "Mô hình sàng lọc hiệu chỉnh";
         return `
           <div class="risk-card ${tier.cls}">
             <div class="risk-card-top">
-              <strong>${esc(DISEASE_LABELS[disease])}</strong>
+              <div class="risk-title-wrap">
+                <strong>${esc(DISEASE_LABELS[disease])}</strong>
+                <span class="model-info-dot" title="${esc(modelTooltip)}">i</span>
+              </div>
               <span class="badge ${tier.badge}">${esc(tier.label)}</span>
             </div>
             <div class="risk-value-row">
               <div class="risk-pct ${tier.cls}">${p.risk_percentage.toFixed(1)}%</div>
-              <span class="badge badge-info">Bất định: ${esc(uLevel)} (${spread.toFixed(1)}%)</span>
+              <span class="badge badge-info">Độ bất định: ${esc(uLevel)} (${spread.toFixed(1)}%)</span>
             </div>
-            <div class="risk-meta-line">Khoảng P10–P90: [${p.risk_min_uncertainty.toFixed(1)}% – ${p.risk_max_uncertainty.toFixed(1)}%]</div>
+            ${renderRiskGaugeHtml(p.risk_percentage, det.thresholds || p.thresholds)}
+            <div class="risk-meta-line">Khoảng dao động P10–P90: [${p.risk_min_uncertainty.toFixed(1)}% – ${p.risk_max_uncertainty.toFixed(1)}%]</div>
             ${
               topMissing
-                ? `<div class="auto-preview-box">Top-1 nên bổ sung: ${esc(topMissing.name)} (biên độ ±${topMissing.swing_percentage}%)</div>`
-                : `<div class="risk-meta-line">Đủ dữ liệu cốt lõi cho mô hình.</div>`
+                ? `<div class="auto-preview-box">Khuyến nghị xét nghiệm bổ sung ưu tiên số 1: ${esc(vnFeatureName(topMissing.feature || topMissing.indicator_code))} (ảnh hưởng ±${topMissing.swing_percentage}%)</div>`
+                : `<div class="risk-meta-line">Đầy đủ dữ liệu xét nghiệm cốt lõi.</div>`
             }
           </div>
         `;
@@ -681,7 +898,7 @@
     const mlDet = (state.mlDetailsByAssessment[assessment.assessment_id] || {})[disease];
     const shapList = (mlDet && mlDet.shap_explanations) || (pred && pred.shap_explanations) || [];
 
-    document.getElementById("shap-chart-title").textContent = `Giải thích TreeSHAP — ${DISEASE_LABELS[disease]}`;
+    document.getElementById("shap-chart-title").textContent = `Yếu tố ảnh hưởng — ${DISEASE_LABELS[disease]}`;
 
     if (typeof Chart !== "undefined") {
       const canvas = document.getElementById("chart-shap-bars");
@@ -690,7 +907,11 @@
       state.charts.shap = new Chart(canvas.getContext("2d"), {
         type: "bar",
         data: {
-          labels: topShap.map((s) => `${s.indicator_name || s.feature_name || s.indicator_code} (${s.snapshot_value})`),
+          labels: topShap.map((s) => {
+            const key = s.feature || s.indicator_code;
+            const vn = FEATURE_VN_MAP[key] || s.feature_name || s.indicator_name || key;
+            return `${vn} (${s.snapshot_value})`;
+          }),
           datasets: [
             {
               label: "Đóng góp tương đối (%)",
@@ -705,7 +926,7 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            x: { title: { display: true, text: "Tác động (+/- %) lên điểm rủi ro mô hình" } },
+            x: { title: { display: true, text: "Tác động (+/- %) lên điểm nguy cơ sàng lọc" } },
           },
           plugins: { legend: { display: false } },
         },
@@ -714,34 +935,70 @@
 
     const narBox = document.getElementById("xai-narration-box");
     if (!pred) {
-      narBox.innerHTML = `<p class="muted">Không có dữ liệu diễn giải cho bệnh lý này.</p>`;
+      narBox.innerHTML = `<p class="muted">Không có dữ liệu diễn giải cho nhóm bệnh này.</p>`;
       return;
     }
     const domino = pred.domino_insight || {};
     narBox.innerHTML = `
       <div>
-        <strong>Nhận định mô hình:</strong>
-        <p>${esc(pred.medical_narration)}</p>
+        <strong>Nhận định tổng hợp:</strong>
+        <p>${esc(localizeText(pred.medical_narration))}</p>
       </div>
       <div>
-        <strong>Khuyến nghị sàng lọc:</strong>
-        <ul class="rec-list">${(pred.recommendations || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+        <strong>Khuyến nghị theo dõi &amp; chăm sóc:</strong>
+        <ul class="rec-list">${(pred.recommendations || []).map((r) => `<li>${esc(localizeText(r))}</li>`).join("")}</ul>
       </div>
       <div>
-        <strong>Hiệu ứng Domino Tim – Thận – Chuyển hóa:</strong>
-        <p>${esc(domino.summary || "")}</p>
+        <strong>Liên kết Tim mạch – Thận – Chuyển hóa:</strong>
+        <p>${esc(localizeText(domino.summary || ""))}</p>
       </div>
       <div class="medical-disclaimer-inline">${esc(assessment.disclaimer)}</div>
     `;
   }
 
+  function buildWhatIfHeroSentence(res) {
+    const diseaseVn = DISEASE_LABELS[res.disease_type] || res.disease_type;
+    const basePct = res.baseline_risk_percentage.toFixed(1);
+    const simPct = res.simulated_risk_percentage.toFixed(1);
+    const targetTier = TIER_MAP[res.simulated_risk_level] || TIER_MAP.Medium;
+
+    const actionPhrases = (res.recommended_changes || [])
+      .filter((c) => c.field !== "BMI")
+      .slice(0, 3)
+      .map((c) => {
+        if (c.field === "WeightKg") {
+          const diff = Math.round((Number(c.from) - Number(c.to)) * 10) / 10;
+          return diff > 0 ? `giảm ${diff} kg cân nặng (về ${c.to} kg)` : `điều chỉnh cân nặng về ${c.to} kg`;
+        }
+        if (c.field === "SYS_BP") return `hạ huyết áp tâm thu về ${c.to} mmHg`;
+        if (c.field === "DIA_BP") return `hạ huyết áp tâm trương về ${c.to} mmHg`;
+        if (c.field === "GLUCOSE") return `giảm đường huyết lúc đói về ${c.to} mmol/L`;
+        if (c.field === "HBA1C") return `đưa HbA1c về ${c.to}%`;
+        if (c.field === "CHOLESTEROL") return `giảm Cholesterol toàn phần về ${c.to} mmol/L`;
+        if (c.field === "TRIGLYCERIDE") return `giảm mỡ máu Triglyceride về ${c.to} mmol/L`;
+        if (c.field === "SMOKING_CODE") return `chuyển tình trạng hút thuốc sang "${vnSmoking(c.to)}"`;
+        if (c.field === "ACTIVITY_CODE") return `nâng mức vận động lên "${vnActivity(c.to)}"`;
+        return `điều chỉnh ${vnFeatureName(c.field)} về ${c.to}`;
+      });
+
+    if (!actionPhrases.length) {
+      return `Các chỉ số hiện tại của bạn đã gần mức tối ưu cho ${diseaseVn} (${basePct}% — ${targetTier.label}).`;
+    }
+    const actionsText = actionPhrases.join(" và ");
+    if (res.simulated_risk_percentage < res.baseline_risk_percentage) {
+      const safeNote = res.target_achieved ? " — về vùng An toàn" : ` — chuyển sang mức ${targetTier.label}`;
+      return `Nếu ${actionsText}, nguy cơ ${diseaseVn} dự kiến giảm từ <strong>${basePct}%</strong> xuống <strong>${simPct}%</strong>${safeNote}.`;
+    }
+    return `Với thay đổi ${actionsText}, nguy cơ ${diseaseVn} dự kiến ở mức <strong>${simPct}%</strong> (${targetTier.label}).`;
+  }
+
   function renderWhatIfControls(assessment) {
     const p = state.profile || {};
     document.getElementById("whatif-locked-badges").innerHTML = `
-      <span class="badge badge-info">Khóa cố định · Tuổi: ${esc(p.age)}</span>
-      <span class="badge badge-info">Giới tính: ${p.gender === "Male" ? "Nam" : "Nữ"}</span>
-      <span class="badge badge-info">Tiền sử Tim mạch GĐ: ${p.family_history_cardio ? "Có" : "Không"}</span>
-      <span class="badge badge-info">Tiền sử Tiểu đường GĐ: ${p.family_history_diabetes ? "Có" : "Không"}</span>
+      <span class="badge badge-info">Yếu tố cố định · Độ tuổi: ${esc(p.age)} tuổi</span>
+      <span class="badge badge-info">Giới tính: ${esc(vnEnum(p.gender))}</span>
+      <span class="badge badge-info">Tiền sử gia đình mắc bệnh tim: ${p.family_history_cardio ? "Có" : "Không"}</span>
+      <span class="badge badge-info">Tiền sử gia đình tiểu đường: ${p.family_history_diabetes ? "Có" : "Không"}</span>
     `;
 
     const mMap = Object.fromEntries((assessment.metrics || []).map((m) => [m.indicator_code, m.metric_value]));
@@ -749,10 +1006,10 @@
       { key: "WeightKg", label: "Cân nặng (kg)", min: 40, max: 140, step: 0.5, val: assessment.current_weight_kg || p.weight_kg || 75 },
       { key: "SYS_BP", label: "Huyết áp tâm thu (mmHg)", min: 90, max: 200, step: 1, val: mMap.SYS_BP || 130 },
       { key: "DIA_BP", label: "Huyết áp tâm trương (mmHg)", min: 55, max: 120, step: 1, val: mMap.DIA_BP || 82 },
-      { key: "GLUCOSE", label: "Đường huyết đói (mmol/L)", min: 3.8, max: 16, step: 0.1, val: mMap.GLUCOSE || 5.8 },
-      { key: "HBA1C", label: "HbA1c (%)", min: 4.2, max: 12, step: 0.1, val: mMap.HBA1C || 5.9 },
-      { key: "CHOLESTEROL", label: "Cholesterol (mmol/L)", min: 2.8, max: 10, step: 0.1, val: mMap.CHOLESTEROL || 5.3 },
-      { key: "TRIGLYCERIDE", label: "Triglyceride (mmol/L)", min: 0.4, max: 8, step: 0.1, val: mMap.TRIGLYCERIDE || 1.8 },
+      { key: "GLUCOSE", label: "Đường huyết lúc đói (mmol/L)", min: 3.8, max: 16, step: 0.1, val: mMap.GLUCOSE || 5.8 },
+      { key: "HBA1C", label: "Chỉ số đường huyết HbA1c (%)", min: 4.2, max: 12, step: 0.1, val: mMap.HBA1C || 5.9 },
+      { key: "CHOLESTEROL", label: "Cholesterol toàn phần (mmol/L)", min: 2.8, max: 10, step: 0.1, val: mMap.CHOLESTEROL || 5.3 },
+      { key: "TRIGLYCERIDE", label: "Mỡ máu Triglyceride (mmol/L)", min: 0.4, max: 8, step: 0.1, val: mMap.TRIGLYCERIDE || 1.8 },
     ];
 
     const container = document.getElementById("whatif-sliders-container");
@@ -772,19 +1029,19 @@
         .join("") +
       `
       <div class="slider-item">
-        <div class="slider-label-row"><label for="wi-SmokingStatus">Hút thuốc</label></div>
+        <div class="slider-label-row"><label for="wi-SmokingStatus">Tình trạng hút thuốc</label></div>
         <select id="wi-SmokingStatus">
-          <option value="Never" ${p.smoking_status === "Never" ? "selected" : ""}>Không hút (Never)</option>
-          <option value="Former" ${p.smoking_status === "Former" ? "selected" : ""}>Đã bỏ (Former)</option>
-          <option value="Current" ${p.smoking_status === "Current" ? "selected" : ""}>Đang hút (Current)</option>
+          <option value="Never" ${p.smoking_status === "Never" ? "selected" : ""}>Không hút</option>
+          <option value="Former" ${p.smoking_status === "Former" ? "selected" : ""}>Đã bỏ thuốc</option>
+          <option value="Current" ${p.smoking_status === "Current" ? "selected" : ""}>Đang hút thuốc</option>
         </select>
       </div>
       <div class="slider-item">
-        <div class="slider-label-row"><label for="wi-PhysicalActivityLevel">Vận động thể lực</label></div>
+        <div class="slider-label-row"><label for="wi-PhysicalActivityLevel">Mức độ vận động</label></div>
         <select id="wi-PhysicalActivityLevel">
           <option value="Sedentary" ${p.physical_activity_level === "Sedentary" ? "selected" : ""}>Ít vận động</option>
-          <option value="Moderate" ${p.physical_activity_level === "Moderate" ? "selected" : ""}>Trung bình</option>
-          <option value="Active" ${p.physical_activity_level === "Active" ? "selected" : ""}>Tích cực</option>
+          <option value="Moderate" ${p.physical_activity_level === "Moderate" ? "selected" : ""}>Vận động trung bình</option>
+          <option value="Active" ${p.physical_activity_level === "Active" ? "selected" : ""}>Vận động tích cực</option>
         </select>
       </div>
     `;
@@ -833,16 +1090,24 @@
         }),
       });
 
+      // Highlighted Hero Callout Banner
+      const heroEl = document.getElementById("whatif-hero-callout");
+      heroEl.classList.remove("hidden", "neutral-hero");
+      if (res.simulated_risk_percentage >= res.baseline_risk_percentage) {
+        heroEl.classList.add("neutral-hero");
+      }
+      heroEl.innerHTML = `✨ <strong>Tóm tắt mô phỏng cải thiện:</strong> ${buildWhatIfHeroSentence(res)}`;
+
       if (typeof Chart !== "undefined") {
         const canvas = document.getElementById("chart-whatif-compare");
         if (state.charts.whatIf) state.charts.whatIf.destroy();
         state.charts.whatIf = new Chart(canvas.getContext("2d"), {
           type: "bar",
           data: {
-            labels: ["Trước mô phỏng", "Sau mô phỏng", `Ngưỡng an toàn (${res.target_threshold_low}%)`],
+            labels: ["Hiện tại", "Sau cải thiện lối sống", `Mốc an toàn (${res.target_threshold_low}%)`],
             datasets: [
               {
-                label: "Xác suất (%)",
+                label: "Mức độ nguy cơ (%)",
                 data: [res.baseline_risk_percentage, res.simulated_risk_percentage, res.target_threshold_low],
                 backgroundColor: ["#64748B", res.simulated_risk_percentage < res.baseline_risk_percentage ? "#16A34A" : "#D97706", "#0284C7"],
                 borderRadius: 8,
@@ -860,14 +1125,18 @@
 
       const changesHtml = res.recommended_changes.length
         ? `<ul class="rec-list">${res.recommended_changes
-            .map((c) => `<li><strong>${esc(c.label)}:</strong> ${esc(c.from)} → <strong>${esc(c.to)}</strong></li>`)
+            .map((c) => {
+              const fromTxt = c.field === "SMOKING_CODE" ? vnSmoking(c.from) : c.field === "ACTIVITY_CODE" ? vnActivity(c.from) : c.from;
+              const toTxt = c.field === "SMOKING_CODE" ? vnSmoking(c.to) : c.field === "ACTIVITY_CODE" ? vnActivity(c.to) : c.to;
+              return `<li><strong>${esc(vnFeatureName(c.field))}:</strong> ${esc(fromTxt)} → <strong>${esc(toTxt)}</strong></li>`;
+            })
             .join("")}</ul>`
-        : `<p class="muted">Các chỉ số đã nằm gần mức tối ưu hoặc không có thay đổi đáng kể.</p>`;
+        : `<p class="muted">Các chỉ số hiện tại đã ở vùng gần tối ưu.</p>`;
 
       document.getElementById("whatif-result-summary").innerHTML = `
-        <div><strong>Chế độ:</strong> ${res.mode === "auto_optimize" ? "Tự động tối ưu nỗ lực L1" : "Tùy chỉnh thanh trượt"} ·
+        <div><strong>Chế độ:</strong> ${res.mode === "auto_optimize" ? "Gợi ý lộ trình nỗ lực nhỏ nhất" : "Tùy chỉnh theo thanh trượt"} ·
           <strong>Thay đổi nguy cơ:</strong> ${res.baseline_risk_percentage}% → <strong>${res.simulated_risk_percentage}%</strong> (${res.risk_delta > 0 ? "+" : ""}${res.risk_delta}%)</div>
-        <div class="muted">Đạt ngưỡng an toàn (&lt; ${res.target_threshold_low}%): <strong>${res.target_achieved ? "Có" : "Chưa"}</strong> · Điểm nỗ lực L1: ${res.l1_effort_score}</div>
+        <div class="muted">Đạt vùng An toàn (&lt; ${res.target_threshold_low}%): <strong>${res.target_achieved ? "Đạt" : "Cần cải thiện thêm"}</strong></div>
         ${changesHtml}
         <div class="muted" style="margin-top:6px;">${esc(res.disclaimer)}</div>
       `;
@@ -903,7 +1172,7 @@
     if (h > 0 && w > 0) {
       const bmi = Math.round((w / Math.pow(h / 100, 2)) * 100) / 100;
       const cat = classifyBmiWproClient(bmi);
-      badge.textContent = `BMI WPRO: ${bmi} (${cat})`;
+      badge.textContent = `BMI Châu Á: ${bmi} (${cat})`;
     } else {
       badge.textContent = "BMI: --";
     }
@@ -913,7 +1182,7 @@
   function renderHistoryTable() {
     const tbody = document.getElementById("full-history-tbody");
     if (!state.assessments.length) {
-      tbody.innerHTML = `<tr><td colspan="8" class="muted">Chưa có kỳ đánh giá nào.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="muted">Chưa có kỳ kiểm tra nào.</td></tr>`;
       return;
     }
     tbody.innerHTML = state.assessments
@@ -929,7 +1198,7 @@
             <td>${renderInlineRiskBadge(pm.Diabetes)}</td>
             <td>${renderInlineRiskBadge(pm.CKD)}</td>
             <td>
-              <button type="button" class="btn btn-outline btn-sm" onclick="window.__openAssessmentXai(${a.assessment_id})">XAI</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.__openAssessmentXai(${a.assessment_id})">Giải thích AI</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="window.__exportPdf(${a.assessment_id})">Xuất PDF</button>
             </td>
           </tr>
@@ -948,9 +1217,9 @@
       .map(
         (m) => `
       <tr>
-        <td>${esc(m.indicator_name || m.indicator_code)}</td>
+        <td>${esc(vnFeatureName(m.indicator_code || m.indicator_name))}</td>
         <td><strong>${m.metric_value}</strong> ${esc(m.unit || "")}</td>
-        <td>${esc(m.evaluation_status)}</td>
+        <td>${esc(vnEnum(m.evaluation_status))}</td>
       </tr>`
       )
       .join("");
@@ -960,7 +1229,7 @@
         const tier = TIER_MAP[pr.risk_level] || TIER_MAP.Medium;
         const topShap = (pr.shap_explanations || [])
           .slice(0, 4)
-          .map((s) => `${s.indicator_name || s.indicator_code}: ${s.shap_percentage > 0 ? "+" : ""}${s.shap_percentage}%`)
+          .map((s) => `${vnFeatureName(s.indicator_code || s.indicator_name)}: ${s.shap_percentage > 0 ? "+" : ""}${s.shap_percentage}%`)
           .join("; ");
         return `
           <tr>
@@ -976,24 +1245,24 @@
     const recsHtml = (assessment.predictions || [])
       .map(
         (pr) =>
-          `<p><strong>${esc(DISEASE_LABELS[pr.disease_type])}:</strong> ${esc(pr.medical_narration)}</p>`
+          `<p><strong>${esc(DISEASE_LABELS[pr.disease_type])}:</strong> ${esc(localizeText(pr.medical_narration))}</p>`
       )
       .join("");
 
     host.innerHTML = `
       <div class="pdf-report">
         <h2>PHIẾU KẾT QUẢ SÀNG LỌC NGUY CƠ SỨC KHỎE HEALTHAI</h2>
-        <p>Mã kỳ đo: <strong>${esc(assessment.assessment_code)}</strong> · Ngày đánh giá: <strong>${esc(formatDateVN(assessment.assessment_date))}</strong></p>
+        <p>Mã kỳ khám: <strong>${esc(assessment.assessment_code)}</strong> · Ngày kiểm tra: <strong>${esc(formatDateVN(assessment.assessment_date))}</strong></p>
         <hr />
-        <p><strong>Họ tên:</strong> ${esc(state.user?.full_name)} · <strong>Mã BN:</strong> ${esc(p.patient_code)} · <strong>Tuổi / Giới tính:</strong> ${esc(p.age)} / ${p.gender === "Male" ? "Nam" : "Nữ"} · <strong>BMI (WPRO):</strong> ${assessment.calculated_bmi || "-"} (${esc(assessment.bmi_wpro?.category || "-")})</p>
-        <h3>1. Bảng chỉ số đo lâm sàng &amp; xét nghiệm</h3>
+        <p><strong>Họ và tên:</strong> ${esc(state.user?.full_name)} · <strong>Mã hồ sơ:</strong> ${esc(p.patient_code)} · <strong>Độ tuổi / Giới tính:</strong> ${esc(p.age)} / ${esc(vnEnum(p.gender))} · <strong>Chỉ số BMI (Châu Á):</strong> ${assessment.calculated_bmi || "-"} (${esc(assessment.bmi_wpro?.category || "-")})</p>
+        <h3>1. Bảng chỉ số sinh tồn &amp; xét nghiệm</h3>
         <table><thead><tr><th>Chỉ số</th><th>Giá trị</th><th>Đánh giá</th></tr></thead><tbody>${metricsRows}</tbody></table>
-        <h3>2. Kết quả phân tích ML &amp; Giải thích TreeSHAP</h3>
-        <table><thead><tr><th>Nhóm bệnh</th><th>Xác suất [P10–P90]</th><th>Phân tầng</th><th>Đóng góp SHAP nổi bật</th></tr></thead><tbody>${predsHtml}</tbody></table>
-        <h3>3. Diễn giải &amp; Khuyến nghị</h3>
+        <h3>2. Kết quả phân tích nguy cơ &amp; Yếu tố ảnh hưởng</h3>
+        <table><thead><tr><th>Nhóm bệnh</th><th>Mức nguy cơ [P10–P90]</th><th>Phân tầng</th><th>Yếu tố đóng góp nổi bật</th></tr></thead><tbody>${predsHtml}</tbody></table>
+        <h3>3. Nhận định &amp; Khuyến nghị theo dõi</h3>
         ${recsHtml}
         <div style="margin-top:14px;padding:10px;border:1px solid #0284C7;background:#F0F9FF;">
-          <strong>TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM Y KHOA:</strong> ${esc(assessment.disclaimer)} Phiếu này được tạo tự động phục vụ theo dõi cá nhân, không có giá trị pháp lý thay thế văn bản chẩn đoán y khoa và không thay cho bác sĩ điều trị.
+          <strong>TUYÊN BỐ MIỄN TRỪ TRÁCH NHIỆM Y KHOA:</strong> ${esc(assessment.disclaimer)} Phiếu này được tạo tự động phục vụ theo dõi cá nhân, không có giá trị pháp lý thay thế văn bản chẩn đoán y khoa và không thay thế bác sĩ điều trị.
         </div>
       </div>
     `;
@@ -1003,14 +1272,14 @@
         await html2pdf()
           .set({
             margin: 10,
-            filename: `HealthAI_Report_${assessment.assessment_code}.pdf`,
+            filename: `HealthAI_BaoCao_${assessment.assessment_code}.pdf`,
             image: { type: "jpeg", quality: 0.96 },
             html2canvas: { scale: 2 },
             jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
           })
           .from(host.firstElementChild)
           .save();
-        showToast("Đã xuất báo cáo PDF thành công.", "success");
+        showToast("Đã xuất báo cáo y tế PDF thành công.", "success");
         return;
       } catch {
         // fallback below
@@ -1018,11 +1287,11 @@
     }
     const win = window.open("", "_blank");
     if (win) {
-      win.document.write(`<html><head><title>Báo cáo HealthAI</title></head><body>${host.innerHTML}</body></html>`);
+      win.document.write(`<html><head><title>Báo cáo sức khỏe HealthAI</title></head><body>${host.innerHTML}</body></html>`);
       win.document.close();
       win.print();
     } else {
-      showToast("Trình duyệt đang chặn popup in PDF.", "warning");
+      showToast("Trình duyệt đang chặn cửa sổ in PDF.", "warning");
     }
   };
 
@@ -1045,10 +1314,10 @@
   function renderAdminOverview() {
     const ov = state.adminOverview || {};
     document.getElementById("admin-kpi-cards").innerHTML = `
-      <div class="kpi-card"><span>Tổng người dùng</span><strong>${ov.total_users ?? 0}</strong></div>
-      <div class="kpi-card"><span>Tổng lượt đánh giá</span><strong>${ov.total_assessments ?? 0}</strong></div>
+      <div class="kpi-card"><span>Tổng tài khoản</span><strong>${ov.total_users ?? 0}</strong></div>
+      <div class="kpi-card"><span>Tổng lượt kiểm tra</span><strong>${ov.total_assessments ?? 0}</strong></div>
       <div class="kpi-card"><span>Mô hình đang hoạt động</span><strong>${ov.active_models_count ?? 0}/3</strong></div>
-      <div class="kpi-card"><span>F2 / F1 Trung bình (Test)</span><strong>${((ov.avg_f2 || 0) * 100).toFixed(1)}% / ${((ov.avg_f1 || 0) * 100).toFixed(1)}%</strong></div>
+      <div class="kpi-card"><span>Điểm F2 / F1 Trung bình (Test)</span><strong>${((ov.avg_f2 || 0) * 100).toFixed(1)}% / ${((ov.avg_f1 || 0) * 100).toFixed(1)}%</strong></div>
     `;
 
     document.getElementById("admin-models-tbody").innerHTML = state.adminModels
@@ -1076,14 +1345,14 @@
         const byGender = fa.by_gender || {};
         const byAge = fa.by_age_group || {};
         const rows = [
-          ...Object.entries(byGender).map(([g, v]) => [`Giới tính: ${g}`, v]),
+          ...Object.entries(byGender).map(([g, v]) => [`Giới tính: ${vnEnum(g)}`, v]),
           ...Object.entries(byAge).map(([a, v]) => [`Nhóm tuổi: ${a}`, v]),
         ];
         return `
           <div class="fairness-card">
             <h4>${esc(DISEASE_LABELS[m.disease_type] || m.disease_type)}</h4>
             <table class="data-table">
-              <thead><tr><th>Nhóm</th><th>Số mẫu</th><th>Recall</th><th>Precision</th></tr></thead>
+              <thead><tr><th>Nhóm đối tượng</th><th>Số mẫu</th><th>Độ nhạy (Recall)</th><th>Precision</th></tr></thead>
               <tbody>
                 ${rows
                   .map(
@@ -1107,7 +1376,7 @@
   function renderAdminTriageControls() {
     const sel = document.getElementById("admin-triage-model-select");
     sel.innerHTML = state.adminModels
-      .map((m) => `<option value="${m.model_id}">${esc(m.model_name)} (${esc(DISEASE_LABELS[m.disease_type])})</option>`)
+      .map((m) => `<option value="${m.model_id}">${esc(DISEASE_LABELS[m.disease_type] || m.disease_type)} (${esc(m.model_name)})</option>`)
       .join("");
     syncTriageSlidersToSelected();
   }
@@ -1150,10 +1419,10 @@
       const cm = res.confusion_matrix;
       const vm = res.validation_metrics;
       document.getElementById("triage-cm-box").innerHTML = `
-        <div class="cm-cell"><span>True Positive (TP)</span><strong style="color:var(--safe)">${cm.tp}</strong></div>
-        <div class="cm-cell"><span>False Positive (FP)</span><strong style="color:var(--warn)">${cm.fp}</strong></div>
-        <div class="cm-cell"><span>False Negative (FN)</span><strong style="color:var(--danger)">${cm.fn}</strong></div>
-        <div class="cm-cell"><span>True Negative (TN)</span><strong>${cm.tn}</strong></div>
+        <div class="cm-cell"><span>Dương tính đúng (TP)</span><strong style="color:var(--safe)">${cm.tp}</strong></div>
+        <div class="cm-cell"><span>Dương tính giả (FP)</span><strong style="color:var(--warn)">${cm.fp}</strong></div>
+        <div class="cm-cell"><span>Âm tính giả (FN)</span><strong style="color:var(--danger)">${cm.fn}</strong></div>
+        <div class="cm-cell"><span>Âm tính đúng (TN)</span><strong>${cm.tn}</strong></div>
       `;
 
       if (typeof Chart !== "undefined") {
@@ -1162,10 +1431,10 @@
         state.charts.adminTradeoff = new Chart(canvas.getContext("2d"), {
           type: "bar",
           data: {
-            labels: ["Recall (Val)", "Precision (Val)", "F1-Score (Val)", "F2-Score (Val)"],
+            labels: ["Độ nhạy Recall (Val)", "Precision (Val)", "F1-Score (Val)", "F2-Score (Val)"],
             datasets: [
               {
-                label: "Chỉ số tập Validation (%)",
+                label: "Chỉ số tập Thẩm định (%)",
                 data: [vm.recall * 100, vm.precision * 100, vm.f1 * 100, vm.f2 * 100],
                 backgroundColor: ["#0284C7", "#D97706", "#64748B", "#16A34A"],
                 borderRadius: 6,
@@ -1184,7 +1453,7 @@
       await loadAdminPortalData();
       document.getElementById("admin-triage-model-select").value = String(modelId);
       loadThresholdHistory(modelId);
-      showToast("Đã lưu ngưỡng kép & tính lại Confusion Matrix trên tập Validation!", "success");
+      showToast("Đã lưu ngưỡng phân tầng & cập nhật Ma trận nhầm lẫn trên tập Validation!", "success");
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -1201,15 +1470,15 @@
             <td>#${u.user_id}</td>
             <td><strong>${esc(u.full_name)}</strong></td>
             <td>${esc(u.email)}</td>
-            <td><span class="badge badge-info">${esc(u.role)}</span></td>
-            <td><span class="badge ${isActive ? "badge-safe" : "badge-danger"}">${esc(u.status)}</span></td>
+            <td><span class="badge badge-info">${u.role === "Admin" ? "Quản trị viên" : "Bệnh nhân"}</span></td>
+            <td><span class="badge ${isActive ? "badge-safe" : "badge-danger"}">${isActive ? "Hoạt động" : "Đang khóa"}</span></td>
             <td>${esc(formatDateVN(u.created_at))}</td>
             <td>
               <button type="button" class="btn btn-outline btn-sm" onclick="window.__adminUpdateUser(${u.user_id}, {status: '${nextStatus}'})">
                 ${isActive ? "Khóa TK" : "Mở khóa"}
               </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="window.__adminUpdateUser(${u.user_id}, {role: '${nextRole}'})">
-                Đổi thành ${nextRole}
+                Đổi thành ${nextRole === "Admin" ? "Quản trị" : "Bệnh nhân"}
               </button>
             </td>
           </tr>
@@ -1305,7 +1574,7 @@
     document.getElementById("btn-step2-prev").addEventListener("click", () => setStepperStep(1));
     document.getElementById("btn-step2-next").addEventListener("click", () => {
       if (!validateStep2Realtime()) {
-        showToast("Dữ liệu chưa hợp lệ. Vui lòng kiểm tra cảnh báo đỏ.", "error");
+        showToast("Một số chỉ số chưa hợp lệ. Vui lòng kiểm tra mục báo đỏ.", "error");
         return;
       }
       renderStep3Review();
@@ -1362,7 +1631,7 @@
         state.profile = updated;
         renderProfileForm();
         renderLabInputFields();
-        showToast("Đã cập nhật Hồ sơ sức khỏe!", "success");
+        showToast("Đã lưu cập nhật Hồ sơ sức khỏe!", "success");
       } catch (err) {
         showToast(err.message, "error");
       }
